@@ -278,3 +278,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-09 | 0 | Roadmap written. Node.js, Git and VS Code confirmed installed. |
 | 2026-12-09 | 0 | Reframed as a learning project. Decided on Egypt, Arabic + English, B2C. Switched payments from Stripe to Paymob + COD. |
 | 2026-12-09 | 1 | Product data received (8 items). Built `products/catalog.json` with Arabic + English names, categories, prices and review notes. |
+| 2026-12-09 | 0 | Next.js 16 project created, placeholder home page reads the catalogue, Git repo + first commit, learning notes in `docs/learning/`. Remaining: GitHub account + push. |
