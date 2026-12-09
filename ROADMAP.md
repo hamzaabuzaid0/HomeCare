@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 0 ✅ done → Phase 1 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 1 ✅ done → Phase 2 (design) next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -136,10 +136,10 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 ### Phase 1 — Discovery: decide what we're building · *~4–6 h*
 - ✅ Decided: Egypt · Arabic + English · patients and families (B2C)
 - ✅ Real products added: 8 items in `products/`, organised into [`products/catalog.json`](products/catalog.json) (4 categories, 295–995 EGP)
-- Fix the catalogue's review notes (two photo/description mismatches, a few specs to confirm, better photos)
-- Research 3–5 Egyptian medical-equipment stores: what they do well and badly
-- Learn the basics of the **Egyptian Drug Authority (EDA)** rules: which home-care products need registration or a prescription
-- Write the feature list: **Must-have for launch** vs. **Later**
+- ⏳ Fix the catalogue's review notes (waiting on your answers; doesn't block the next phases)
+- ✅ Researched Egyptian competitors: marketplaces, pharmacy chains, Instagram shops
+- ✅ Looked up the basics of the **Egyptian Drug Authority (EDA)** rules
+- ✅ Wrote [`docs/requirements.md`](docs/requirements.md): personas, must-have vs. later, business rules
 - **You'll learn:** requirements, scope, why "MVP" (minimum viable product) matters
 
 ### Phase 2 — UX & design · *~10–15 h*
@@ -164,7 +164,7 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - **You'll learn:** React components, server vs. client rendering, responsive design, internationalisation (i18n), SEO
 - 🔀 Decision point: custom admin vs. Medusa.js (Plan B)
 
-### Phase 5 — Customer accounts · *~8–12 h*
+### Phase 5 — Customer accounts · *~8–12 h* · ⏭️ moved to "later" (v1 uses guest checkout, see requirements)
 - Register, log in, email verification, password reset
 - Account page: profile, addresses, order history
 - **You'll learn:** authentication vs. authorisation, sessions and cookies, password hashing
@@ -280,3 +280,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-09 | 1 | Product data received (8 items). Built `products/catalog.json` with Arabic + English names, categories, prices and review notes. |
 | 2026-12-09 | 0 | Next.js 16 project created, placeholder home page reads the catalogue, Git repo + first commit, learning notes in `docs/learning/`. |
 | 2026-12-09 | 0 ✅ | Pushed to GitHub (private repo `hamzaabuzaid0/HomeCare`). **Phase 0 complete.** |
+| 2026-12-09 | 1 ✅ | Competitor + payments + EDA research, `docs/requirements.md` written. MVP = guest checkout (customer accounts moved to later). Product questions still open. **Phase 1 complete.** |
