@@ -1,7 +1,8 @@
-// Cart: a placeholder until Phase 6 (cart & checkout), so the cart icon in the header doesn't lead to an error page.
+// Cart page: /ar/cart
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getDictionary, getLocale } from "@/i18n/server";
+import { getActiveProducts } from "@/lib/catalog";
+import { CartView } from "@/components/cart-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -9,15 +10,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CartPage() {
-  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
+  const [locale, t, products] = await Promise.all([getLocale(), getDictionary(), getActiveProducts()]);
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-12 text-center">
-      <span className="text-5xl" aria-hidden="true">🛒</span>
+    <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">{t.cart.title}</h1>
-      <p className="text-muted">{t.cart.soon}</p>
-      <Link href={`/${locale}`} className="inline-flex min-h-12 items-center rounded-control bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800">
-        {t.cart.continue}
-      </Link>
+      <CartView
+        locale={locale}
+        t={t.cart}
+        // Only what the cart needs: never send more data to the browser than necessary
+        products={products.map((p) => ({
+          slug: p.slug,
+          name: locale === "ar" ? p.nameAr : p.nameEn,
+          price: p.price,
+          stock: p.stock,
+          imageUrl: p.imageUrl,
+        }))}
+      />
     </div>
   );
 }

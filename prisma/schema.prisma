@@ -119,15 +119,20 @@ model Order {
   addressLine   String
   notes         String?
 
+  // Online payments (Paymob): the Paymob order id links their callbacks back to this order
+  paymobOrderId     Int?      @unique
+  paymobTransaction String?
+  paidAt            DateTime?
+
   subtotal    Int // piasters, calculated on the server
   deliveryFee Int
   total       Int
 
-  locale    String      @default("ar")
+  locale    String       @default("ar")
   items     OrderItem[]
   events    OrderEvent[]
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   @@index([status, createdAt])
   @@index([customerPhone])

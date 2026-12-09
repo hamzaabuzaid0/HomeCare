@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { getCategories } from "@/lib/catalog";
 import { getDictionary, getLocale } from "@/i18n/server";
+import { CartCount } from "@/components/cart-count";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 
@@ -40,13 +42,24 @@ export async function SiteHeader() {
           </form>
 
           <div className="flex items-center gap-1">
-            <LanguageSwitch locale={locale} label={t.nav.otherLanguage} ariaLabel={t.nav.otherLanguageLabel} />
+            {/* The switch reads the current address, which on some pages is only known at visit time.
+                Until then, a plain link to the other language's home page stands in. */}
+            <Suspense
+              fallback={
+                <Link href={`/${locale === "ar" ? "en" : "ar"}`} className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-primary-700">
+                  {t.nav.otherLanguage}
+                </Link>
+              }
+            >
+              <LanguageSwitch locale={locale} label={t.nav.otherLanguage} ariaLabel={t.nav.otherLanguageLabel} />
+            </Suspense>
             <Link
               href={`/${locale}/cart`}
-              className="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-primary-50"
+              className="relative inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-primary-50"
               aria-label={t.nav.cart}
             >
               <CartIcon />
+              <CartCount />
             </Link>
           </div>
         </div>

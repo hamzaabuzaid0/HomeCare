@@ -17,6 +17,7 @@ export type ProductCardData = {
 /** One product in a grid: photo and name link to the product page; the button adds to cart. */
 export function ProductCard({ product, locale }: { product: ProductCardData; locale: Locale }) {
   const t = dictionaries[locale].product;
+  const c = dictionaries[locale].cart;
   const href = `/${locale}/p/${product.slug}`;
   const inStock = product.stock > 0;
 
@@ -40,7 +41,12 @@ export function ProductCard({ product, locale }: { product: ProductCardData; loc
           <p className="text-lg font-bold text-primary-800">{formatPrice(product.price, locale)}</p>
           {inStock && product.stock <= 5 && <Badge tone="warning">{fill(t.lowStock, { count: product.stock })}</Badge>}
         </div>
-        <AddToCartButton inStock={inStock} labels={{ add: t.addToCart, out: t.outOfStock, soon: t.cartSoon }} />
+        <AddToCartButton
+          slug={product.slug}
+          stock={product.stock}
+          cartHref={`/${locale}/cart`}
+          labels={{ add: t.addToCart, out: t.outOfStock, added: c.added, view: c.view, max: fill(c.maxReached, { max: Math.min(5, product.stock) }) }}
+        />
       </div>
     </article>
   );

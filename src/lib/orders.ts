@@ -1,0 +1,146 @@
+// Orders: the most important code in the store. Runs only on the server.
+//
+// Golden rules:
+//  1. Never trust the browser: prices, fees and totals are calculated HERE from the database.
+//  2. All-or-nothing: checking stock, lowering stock and saving the order happen in ONE database
+//     transaction. If anything fails halfway, the database undoes everything.
+//  3. No overselling: stock is lowered with "only if at least N are left", so two people can never
+//     buy the last item at the same time.
+import "server-only";
+import { db } from "@/lib/db";
+import type { PaymentMethod } from "@/generated/prisma/client";
+
+export type OrderInput = {
+  locale: "ar" | "en";
+  items: { slug: string; quantity: number }[];
+  name: string;
+  phone: string;
+  email?: string;
+  governorateCode: string;
+  area: string;
+  addressLine: string;
+  notes?: string;
+  paymentMethod: PaymentMethod;
+};
+
+export class OrderError extends Error {
+  constructor(
+    public code: "empty" | "unavailable" | "stock" | "governorate",
+    public details: { name?: string; count?: number } = {},
+  ) {
+    super(code);
+  }
+}
+
+/** "HC-2026-000001": the order number customers see. */
+export function orderNumber(order: { number: number; createdAt: Date }) {
+  return `HC-${order.createdAt.getFullYear()}-${String(order.number).padStart(6, "0")}`;
+}
+
+export async function createOrder(input: OrderInput) {
+  if (input.items.length === 0) throw new OrderError("empty");
+
+  return db.$transaction(async (tx) => {
+    const governorate = await tx.governorate.findFirst({ where: { code: input.governorateCode, isActive: true } });
+    if (!governorate) throw new OrderError("governorate");
+
+    const slugs = input.items.map((i) => i.slug);
+    const products = await tx.product.findMany({ where: { slug: { in: slugs }, isActive: true } });
+    if (products.length !== new Set(slugs).size) throw new OrderError("unavailable");
+
+    const lines = input.items.map((item) => {
+      const product = products.find((p) => p.slug === item.slug)!;
+      return { item, product };
+    });
+
+    // Lower the stock, but ONLY if enough is left. "updateMany" with a condition returns how many
+    // rows it changed: 0 means someone else bought it first, and the whole transaction is undone.
+    for (const { item, product } of lines) {
+      const updated = await tx.product.updateMany({
+        where: { id: product.id, stock: { gte: item.quantity } },
+        data: { stock: { decrement: item.quantity } },
+      });
+      if (updated.count === 0) {
+        const fresh = await tx.product.findUnique({ where: { id: product.id }, select: { stock: true } });
+        throw new OrderError("stock", {
+          name: input.locale === "ar" ? product.nameAr : product.nameEn,
+          count: fresh?.stock ?? 0,
+        });
+      }
+    }
+
+    const subtotal = lines.reduce((sum, { item, product }) => sum + product.price * item.quantity, 0);
+    const deliveryFee = governorate.deliveryFee;
+
+    return tx.order.create({
+      data: {
+        paymentMethod: input.paymentMethod,
+        customerName: input.name,
+        customerPhone: input.phone,
+        customerEmail: input.email || null,
+        governorateId: governorate.id,
+        area: input.area,
+        addressLine: input.addressLine,
+        notes: input.notes || null,
+        subtotal,
+        deliveryFee,
+        total: subtotal + deliveryFee,
+        locale: input.locale,
+        items: {
+          // Snapshot: name and price are COPIED, so this order never changes when the product does
+          create: lines.map(({ item, product }) => ({
+            productId: product.id,
+            nameAr: product.nameAr,
+            nameEn: product.nameEn,
+            unitPrice: product.price,
+            quantity: item.quantity,
+            lineTotal: product.price * item.quantity,
+          })),
+        },
+        events: { create: { status: "NEW", note: `Order placed (${input.paymentMethod})` } },
+      },
+      include: { items: true, governorate: true },
+    });
+  });
+}
+
+/** Cancel an order and put its items back in stock. Safe to call twice: only acts on a non-cancelled order. */
+export async function cancelOrderAndRestock(orderId: string, note: string, paymentStatus?: "FAILED") {
+  return db.$transaction(async (tx) => {
+    const changed = await tx.order.updateMany({
+      where: { id: orderId, status: { not: "CANCELLED" } },
+      data: { status: "CANCELLED", ...(paymentStatus ? { paymentStatus } : {}) },
+    });
+    if (changed.count === 0) return false; // already cancelled: don't restock twice
+    const items = await tx.orderItem.findMany({ where: { orderId } });
+    for (const item of items) {
+      await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+    }
+    await tx.orderEvent.create({ data: { orderId, status: "CANCELLED", note } });
+    return true;
+  });
+}
+
+/**
+ * Record Paymob's verified result. Called from BOTH the customer's return and the webhook,
+ * so it must be idempotent: only a PENDING payment can change.
+ */
+export async function applyPaymentResult(r: { paymobOrderId: number; success: boolean; pending: boolean; transactionId: string }) {
+  const order = await db.order.findUnique({ where: { paymobOrderId: r.paymobOrderId } });
+  if (!order) return null;
+  if (order.paymentStatus !== "PENDING" || r.pending) return order;
+
+  if (r.success) {
+    const paid = await db.order.updateMany({
+      where: { id: order.id, paymentStatus: "PENDING" },
+      data: { paymentStatus: "PAID", paidAt: new Date(), paymobTransaction: r.transactionId },
+    });
+    if (paid.count > 0) {
+      await db.orderEvent.create({ data: { orderId: order.id, status: order.status, note: `Paid online (Paymob transaction ${r.transactionId})` } });
+    }
+  } else {
+    await db.order.update({ where: { id: order.id }, data: { paymobTransaction: r.transactionId } });
+    await cancelOrderAndRestock(order.id, `Online payment failed (Paymob transaction ${r.transactionId})`, "FAILED");
+  }
+  return db.order.findUnique({ where: { id: order.id } });
+}

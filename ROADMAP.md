@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 4 ✅ done → Phase 5/6 (cart & checkout) next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 6 🟡 cart + Cash on Delivery done, Paymob code ready (waiting for test keys) · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -284,3 +284,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-09 | 2 ✅ | Site map + journeys, mobile wireframes, design tokens (teal + coral, IBM Plex Sans Arabic), components (Button, Badge, Field, RadioCard, ProductCard, TrustStrip, Logo), `/styleguide` page, contrast + mobile + a11y checks. Product photos copied to `public/images/products` (p6 cropped). **Phase 2 complete.** |
 | 2026-12-09 | 3 ✅ | Neon PostgreSQL (Frankfurt) connected, first migration (7 tables), seeded 8 products / 4 categories / 27 governorates, home page reads products from the database with 1-hour caching. Neon CLI installed; Neon agent plugin skipped until Phase 11. **Phase 3 complete.** |
 | 2026-12-09 | 4 ✅ | Arabic + English storefront under `/ar` and `/en` (built-in Next.js i18n, chosen over next-intl). Home, category (with sorting), product (features, specs, WhatsApp, related), search (Arabic-aware), delivery fees, cart placeholder, 404. Header, footer, demo banner, floating WhatsApp. SEO: titles, sitemap, robots (hidden until launch), Google product data. 50 pages pre-built. **Phase 4 complete.** |
+| 2026-12-09 | 6 🟡 | Cart in the browser (max 5 per item, limited by stock), checkout with server-side validation (zod), Cash on Delivery orders saved in one transaction that lowers stock and blocks overselling, confirmation page HC-2026-000001. Paymob test-mode code written from their docs (intention, HMAC-verified return + webhook, restock on failure); not yet tested, needs the user's Paymob test keys. `npm run db:reset-demo` resets orders and stock. |

@@ -126,7 +126,19 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/p/[slug
             {t.product.vatIncluded} · {t.product.codAvailable}
           </p>
 
-          <AddToCartButton size="lg" inStock={inStock} labels={{ add: t.product.addToCart, out: t.product.outOfStock, soon: t.product.cartSoon }} />
+          <AddToCartButton
+            size="lg"
+            slug={product.slug}
+            stock={product.stock}
+            cartHref={`/${locale}/cart`}
+            labels={{
+              add: t.product.addToCart,
+              out: t.product.outOfStock,
+              added: t.cart.added,
+              view: t.cart.view,
+              max: fill(t.cart.maxReached, { max: Math.min(5, product.stock) }),
+            }}
+          />
 
           <a
             href={whatsappLink(fill(t.whatsapp.product, { name, url }))}

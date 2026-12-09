@@ -27,6 +27,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals, images, and files with an extension (favicon.ico, robots.txt, sitemap.xml…)
-  matcher: ["/((?!_next|images|.*\\.[\\w]+$).*)"],
+  // Skip the API (Paymob callbacks), Next.js internals, images, and files with an extension (favicon.ico, robots.txt, sitemap.xml…)
+  matcher: ["/((?!api|_next|images|.*\\.[\\w]+$).*)"],
 };
