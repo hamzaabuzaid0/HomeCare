@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 2 ✅ done → Phase 3 (database) next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 3 ✅ done → Phase 4 (storefront) next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -282,3 +282,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-09 | 0 ✅ | Pushed to GitHub (private repo `hamzaabuzaid0/HomeCare`). **Phase 0 complete.** |
 | 2026-12-09 | 1 ✅ | Competitor + payments + EDA research, `docs/requirements.md` written. MVP = guest checkout (customer accounts moved to later). Product questions still open. **Phase 1 complete.** |
 | 2026-12-09 | 2 ✅ | Site map + journeys, mobile wireframes, design tokens (teal + coral, IBM Plex Sans Arabic), components (Button, Badge, Field, RadioCard, ProductCard, TrustStrip, Logo), `/styleguide` page, contrast + mobile + a11y checks. Product photos copied to `public/images/products` (p6 cropped). **Phase 2 complete.** |
+| 2026-12-09 | 3 ✅ | Neon PostgreSQL (Frankfurt) connected, first migration (7 tables), seeded 8 products / 4 categories / 27 governorates, home page reads products from the database with 1-hour caching. Neon CLI installed; Neon agent plugin skipped until Phase 11. **Phase 3 complete.** |

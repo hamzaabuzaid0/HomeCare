@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export type ProductCardData = {
   slug: string;
   name: string;
-  price: number;
+  price: number; // piasters
   imageSrc: string;
   inStock: boolean;
   badge?: string;

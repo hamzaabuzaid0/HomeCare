@@ -91,7 +91,7 @@ function Column({ locale }: { locale: Locale }) {
   const products = catalog.products.slice(0, 4).map((p, i) => ({
     slug: p.slug,
     name: locale === "ar" ? p.name_ar : p.name_en,
-    price: p.price,
+    price: p.price * 100, // catalog.json is in pounds; components take piasters
     imageSrc: `/images/products/${p.slug}.jpg`,
     inStock: i !== 3,
     badge: i === 0 ? t.new : undefined,
