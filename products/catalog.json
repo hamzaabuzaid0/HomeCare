@@ -1,0 +1,242 @@
+{
+  "_about": "HomeCare product catalogue, built from products/p1..p8. This file becomes the database seed in Phase 3. Prices are in EGP (Egyptian pounds), assumed to include 14% VAT. 'reviewNotes' lists things to confirm before the store goes public.",
+  "currency": "EGP",
+  "categories": [
+    { "id": "mother-baby", "name_ar": "الأم والطفل", "name_en": "Mother & Baby" },
+    { "id": "massage-pain-relief", "name_ar": "المساج وتخفيف الآلام", "name_en": "Massage & Pain Relief" },
+    { "id": "personal-care", "name_ar": "العناية الشخصية", "name_en": "Personal Care" },
+    { "id": "medication-care", "name_ar": "تنظيم الأدوية", "name_en": "Medication Care" }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "slug": "neck-shoulder-massager",
+      "category": "massage-pain-relief",
+      "price": 995,
+      "name_ar": "جهاز مساج الرقبة والأكتاف الكهربائي",
+      "name_en": "Electric Neck & Shoulder Massager",
+      "summary_ar": "جهاز تدليك محمول للرقبة والأكتاف بتصميم يحاكي حركة عجن اليد البشرية لتخفيف التوتر العضلي.",
+      "summary_en": "Portable neck and shoulder massager with hand-like kneading nodes to ease deep muscle tension.",
+      "features_ar": [
+        "تصميم يد بشرية 4D بعقد تدليك تشبه الأصابع لعجن الرقبة والفقرات العنقية",
+        "خاصية التدفئة الحرارية بمستويات حرارة مهدئة",
+        "لاسلكي وخفيف الوزن (حوالي 750 جرام) ويشحن عبر USB-C",
+        "يأتي مع أحزمة لتثبيته على الأكتاف بدون استخدام اليدين أو استخدامه يدويًا"
+      ],
+      "features_en": [
+        "4D human-hand design: finger-like nodes knead the neck and cervical area",
+        "Soothing heat function with multiple levels",
+        "Cordless and lightweight (about 750 g), USB-C rechargeable",
+        "Shoulder straps for hands-free use, or hold it to control the pressure"
+      ],
+      "specs": { "weight_g": 750, "charging": "USB-C", "heat": true },
+      "image": "p1/p1.jpeg",
+      "reviewNotes": [
+        "Photo is a marketing banner with English text baked in; a clean product photo on a plain background would look better",
+        "Description says it 'improves blood circulation': keep health claims modest on a public site"
+      ]
+    },
+    {
+      "id": "p2",
+      "slug": "baby-nasal-aspirator",
+      "category": "mother-baby",
+      "price": 495,
+      "name_ar": "شفاط الأنف الكهربائي للأطفال والرضع",
+      "name_en": "Electric Baby Nasal Aspirator",
+      "summary_ar": "ينظف أنف الطفل بلطف وسرعة عند الزكام أو انسداد الأنف.",
+      "summary_en": "Gently and quickly clears a baby's nose during colds or congestion.",
+      "features_ar": [
+        "مستويات شفط متعددة قابلة للتعديل حسب عمر الطفل",
+        "رؤوس من السيليكون الطبي الناعم بأشكال مختلفة",
+        "بطارية داخلية قابلة للشحن عبر USB",
+        "الأجزاء العلوية والرؤوس قابلة للفصل والغسيل بالماء الدافئ"
+      ],
+      "features_en": [
+        "Multiple adjustable suction levels to suit the baby's age",
+        "Soft medical-grade silicone tips in different shapes",
+        "Built-in USB rechargeable battery",
+        "Top parts and tips detach for washing in warm water"
+      ],
+      "specs": { "suction_levels": "3–5 (to confirm)", "charging": "USB" },
+      "image": "p2/p2.jpeg",
+      "reviewNotes": [
+        "Exact number of suction levels unclear ('3 to 5'): confirm from the box",
+        "Two nasal aspirators in the catalogue (p2 at 495, p4 at 695): the product page should explain the difference"
+      ]
+    },
+    {
+      "id": "p3",
+      "slug": "wearable-breast-pump-mq1536",
+      "category": "mother-baby",
+      "price": 895,
+      "name_ar": "شفاط حليب الثدي الكهربائي القابل للارتداء MQ 1536 – وردي",
+      "name_en": "MQ 1536 Wearable Electric Breast Pump – Pink",
+      "summary_ar": "شفاط حليب ذكي ومحمول يُرتدى داخل حمالة الصدر لاستخدام بدون يدين.",
+      "summary_en": "Smart, portable breast pump worn inside the bra for hands-free pumping.",
+      "features_ar": [
+        "قابل للارتداء داخل حمالة الصدر بدون استخدام اليدين",
+        "شاشة LED لعرض مستوى الشحن والتشغيل",
+        "12 مستوى شفط لراحة أكبر",
+        "سعة حوالي 150 مل",
+        "تصميم مضاد للارتجاع والتسريب"
+      ],
+      "features_en": [
+        "Wearable inside the bra, completely hands-free",
+        "LED display shows battery and mode",
+        "12 suction levels for comfort",
+        "About 150 ml capacity",
+        "Anti-backflow, leak-proof design"
+      ],
+      "specs": { "model": "MQ 1536", "suction_levels": 12, "capacity_ml": 150, "color": "pink", "display": "LED" },
+      "image": "p3/p3.jpeg",
+      "reviewNotes": [
+        "Price written as '895 L': assumed 895 EGP",
+        "Photo is small (500×424 px): a larger photo would look sharper on big screens"
+      ]
+    },
+    {
+      "id": "p4",
+      "slug": "baby-nasal-aspirator-premium",
+      "category": "mother-baby",
+      "price": 695,
+      "name_ar": "شفاط أنف كهربائي للأطفال والرضع – بريميوم",
+      "name_en": "Premium Electric Baby Nasal Aspirator",
+      "summary_ar": "شفاط أنف عالي الجودة باللونين الأبيض والبرتقالي لإزالة إفرازات الأنف بلطف وأمان.",
+      "summary_en": "High-quality white-and-orange nasal aspirator that removes mucus gently and safely.",
+      "features_ar": [
+        "أزرار للتحكم في قوة الشفط بعدة مستويات",
+        "رؤوس سيليكون ناعمة وآمنة على الأغشية المخاطية",
+        "بطارية قابلة للشحن عبر USB",
+        "خزان ووحدات قابلة للفك والغسل"
+      ],
+      "features_en": [
+        "Buttons to adjust suction across several levels",
+        "Soft silicone tips that are safe on delicate membranes",
+        "USB rechargeable battery",
+        "Detachable, washable tank and parts"
+      ],
+      "specs": { "model": "HS-01002 (from box photo, to confirm)", "suction_levels": "3–5 (to confirm)", "charging": "USB or USB-C (to confirm)", "color": "white/orange" },
+      "image": "p4/p4.jpeg",
+      "reviewNotes": [
+        "Suction levels and charging port are uncertain in the description: confirm",
+        "Photo is small (400×400 px) and shows the box, not the device itself",
+        "Needs a clear reason why it costs 200 EGP more than p2"
+      ]
+    },
+    {
+      "id": "p5",
+      "slug": "period-heating-massage-belt",
+      "category": "massage-pain-relief",
+      "price": 395,
+      "name_ar": "حزام التدفئة والتدليك لآلام الدورة الشهرية",
+      "name_en": "Heating & Massage Belt for Period Cramps",
+      "summary_ar": "حزام محمول بالتدفئة والاهتزاز لتخفيف تقلصات الدورة الشهرية وآلام البطن.",
+      "summary_en": "Portable heating and vibration belt to ease period cramps and stomach pain.",
+      "features_ar": [
+        "3 مستويات حرارة (50° و55° و60° مئوية)",
+        "4 أوضاع للتدليك والاهتزاز",
+        "شاشة LED رقمية وحزام مرن قابل للتعديل",
+        "بطارية قابلة للشحن عبر USB"
+      ],
+      "features_en": [
+        "3 heat levels (50°C, 55°C, 60°C)",
+        "4 massage/vibration modes",
+        "Digital LED display and adjustable elastic strap",
+        "USB rechargeable battery"
+      ],
+      "specs": { "heat_levels_c": [50, 55, 60], "massage_modes": 4, "charging": "USB", "display": "LED" },
+      "image": "p5/p5.jpeg",
+      "reviewNotes": [
+        "Photo shows the 'desBAE' brand: check that this is the brand you actually sell",
+        "Heat levels say 'usually' 50/55/60°C: confirm"
+      ]
+    },
+    {
+      "id": "p6",
+      "slug": "portable-water-flosser",
+      "category": "personal-care",
+      "price": 650,
+      "name_ar": "جهاز تنظيف الأسنان بالماء المحمول (خيط مائي)",
+      "name_en": "Portable Cordless Water Flosser",
+      "summary_ar": "خيط مائي لاسلكي لإزالة بقايا الطعام والبلاك بين الأسنان وحول التقويم والتركيبات.",
+      "summary_en": "Cordless water flosser that removes food and plaque between teeth and around braces and dental work.",
+      "features_ar": [
+        "3 أوضاع: ناعم، عادي، ونبضي لتدليك اللثة",
+        "4 رؤوس نفث قابلة للاستبدال تدور 360 درجة وكابل شحن USB",
+        "خزان مياه سعة حوالي 230–250 مل",
+        "مقاوم للماء بمعيار IPX7"
+      ],
+      "features_en": [
+        "3 modes: Soft, Normal and Pulse (gum massage)",
+        "4 replaceable 360° rotating jet tips, plus USB charging cable",
+        "Water tank of about 230–250 ml",
+        "IPX7 waterproof"
+      ],
+      "specs": { "modes": ["Soft", "Normal", "Pulse"], "tips": 4, "tank_ml": "230–250 (to confirm)", "waterproof": "IPX7", "charging": "USB" },
+      "image": "p6/p6.jpeg",
+      "reviewNotes": [
+        "Photo is a phone screenshot with black bars top and bottom: crop it (Claude can do this in Phase 3)",
+        "Tank size given as a range: confirm"
+      ]
+    },
+    {
+      "id": "p7",
+      "slug": "baby-electric-nail-file",
+      "category": "mother-baby",
+      "price": 295,
+      "name_ar": "مبرد أظافر كهربائي للأطفال والرضع",
+      "name_en": "Electric Baby Nail File",
+      "summary_ar": "أداة آمنة لتشذيب أظافر الصغار وتنعيمها دون خوف من جرح بشرتهم الرقيقة.",
+      "summary_en": "A safe way to trim and smooth little nails without any risk of cutting delicate skin.",
+      "features_ar": [
+        "دوران لطيف واهتزاز خفيف لصقل الأظافر بدلاً من قصها",
+        "رؤوس متعددة بدرجات خشونة مختلفة من حديثي الولادة حتى الكبار",
+        "محرك هادئ يسمح بالاستخدام أثناء نوم الطفل",
+        "إضاءة LED أمامية للرؤية في الغرف خافتة الإضاءة",
+        "بطارية مدمجة قابلة للشحن عبر USB"
+      ],
+      "features_en": [
+        "Gentle rotation and light vibration file nails instead of cutting them",
+        "Multiple pads of different grits, from newborns to adults",
+        "Quiet motor: use it while your baby sleeps",
+        "Front LED light for dim rooms",
+        "Built-in USB rechargeable battery"
+      ],
+      "specs": { "charging": "USB", "led_light": true },
+      "image": "p7/p7.jpeg",
+      "reviewNotes": [
+        "⚠️ Photo doesn't match: it shows an adult 'Deluxe Nail Pamper Box' (cuticle oil, towels, 'Designed in California'), not a baby nail file with an LED light. Replace the photo or fix the description"
+      ]
+    },
+    {
+      "id": "p8",
+      "slug": "push-pill-organizer",
+      "category": "medication-care",
+      "price": 395,
+      "name_ar": "علبة الأدوية المحمولة بالضغط",
+      "name_en": "Push-Button Portable Pill Organizer",
+      "summary_ar": "منظم للأدوية والفيتامينات بأقسام منفصلة وزر ضغط لإخراج الجرعة بسهولة.",
+      "summary_en": "Organiser for pills and vitamins with separate compartments and a push button that dispenses a dose.",
+      "features_ar": [
+        "تصميم شفاف لرؤية المحتويات بوضوح مع مقبض للحمل",
+        "زر PUSH لإخراج الجرعة بسهولة",
+        "أقسام داخلية منفصلة لمنع اختلاط الأدوية",
+        "إغلاق محكم مقاوم للرطوبة",
+        "حجم صغير مناسب للحقيبة"
+      ],
+      "features_en": [
+        "Transparent body so you can see what's inside, with a carry handle",
+        "PUSH button dispenses a dose easily",
+        "Separate compartments keep medicines from mixing",
+        "Tight, moisture-proof seal",
+        "Compact size that fits in a bag"
+      ],
+      "specs": { "compartments": "3 or 4 (to confirm)", "dimensions_cm": "to confirm" },
+      "image": "p8/p8.jpeg",
+      "reviewNotes": [
+        "⚠️ Description and photo disagree: text says round, 4 compartments, top handle, ~6×11 cm; photo shows a rectangular box with 3 compartments and a side lever. Confirm which one you sell",
+        "Photo carries another store's 'RG' logo: on a public site, use your own photo or one you have permission to use"
+      ]
+    }
+  ]
+}

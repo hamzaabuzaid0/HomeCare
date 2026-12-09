@@ -1,0 +1,8 @@
+# Store text files with Unix (LF) line endings in Git, whatever the computer.
+* text=auto eol=lf
+
+# Images are binary: never touch them.
+*.jpeg binary
+*.jpg binary
+*.png binary
+*.ico binary
