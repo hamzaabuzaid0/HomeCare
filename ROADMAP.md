@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 0 · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 0 ✅ done → Phase 1 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -278,4 +278,5 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-09 | 0 | Roadmap written. Node.js, Git and VS Code confirmed installed. |
 | 2026-12-09 | 0 | Reframed as a learning project. Decided on Egypt, Arabic + English, B2C. Switched payments from Stripe to Paymob + COD. |
 | 2026-12-09 | 1 | Product data received (8 items). Built `products/catalog.json` with Arabic + English names, categories, prices and review notes. |
-| 2026-12-09 | 0 | Next.js 16 project created, placeholder home page reads the catalogue, Git repo + first commit, learning notes in `docs/learning/`. Remaining: GitHub account + push. |
+| 2026-12-09 | 0 | Next.js 16 project created, placeholder home page reads the catalogue, Git repo + first commit, learning notes in `docs/learning/`. |
+| 2026-12-09 | 0 ✅ | Pushed to GitHub (private repo `hamzaabuzaid0/HomeCare`). **Phase 0 complete.** |
