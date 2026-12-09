@@ -42,3 +42,6 @@ next-env.d.ts
 
 # allow the example env file (no real secrets in it)
 !.env.example
+
+# local design previews (copies of docs/design, never deployed)
+/public/_preview/

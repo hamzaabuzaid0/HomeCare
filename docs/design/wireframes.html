@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeCare wireframes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; font-family: Tahoma, Arial, sans-serif; background: #eceae6; color: #333; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .intro { margin: 0 0 24px; color: #666; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .screen { width: 300px; }
+  .screen h2 { font-size: 14px; margin: 0 0 8px; color: #555; }
+  .phone { width: 300px; height: 620px; background: #fff; border: 2px solid #999; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; font-size: 12px; position: relative; }
+  .scroll { flex: 1; overflow: hidden; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .banner { background: #ddd; text-align: center; padding: 4px; font-size: 10px; }
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #ccc; }
+  .logo { font-weight: bold; }
+  .icons { display: flex; gap: 8px; }
+  .icon { width: 22px; height: 22px; border: 1px solid #999; border-radius: 6px; display: grid; place-items: center; font-size: 10px; }
+  .box { background: #e4e4e4; border: 1px dashed #aaa; border-radius: 8px; display: grid; place-items: center; color: #777; text-align: center; padding: 6px; }
+  .line { height: 9px; background: #d4d4d4; border-radius: 4px; }
+  .line.short { width: 55%; }
+  .line.mid { width: 75%; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .strip div { background: #f1f1f1; border: 1px solid #ddd; border-radius: 6px; padding: 4px 2px; text-align: center; font-size: 9px; }
+  .chips { display: flex; gap: 6px; overflow: hidden; }
+  .chip { border: 1px solid #aaa; border-radius: 999px; padding: 4px 8px; white-space: nowrap; font-size: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+  .btn { background: #555; color: #fff; text-align: center; border-radius: 8px; padding: 10px; font-weight: bold; }
+  .btn.ghost { background: #fff; color: #555; border: 1px solid #555; }
+  .btn.small { padding: 5px; font-size: 10px; }
+  .sticky { border-top: 1px solid #ccc; padding: 10px 12px; display: flex; gap: 8px; align-items: center; background: #fafafa; }
+  .sticky .btn { flex: 1; }
+  .field { border: 1px solid #aaa; border-radius: 6px; padding: 7px; color: #888; }
+  .label { font-size: 10px; color: #555; margin-bottom: -6px; }
+  .radio { border: 1px solid #aaa; border-radius: 6px; padding: 7px; display: flex; gap: 6px; align-items: center; }
+  .radio.on { border: 2px solid #333; }
+  .dot { width: 10px; height: 10px; border: 1px solid #555; border-radius: 50%; }
+  .radio.on .dot { background: #333; }
+  .sum { display: flex; justify-content: space-between; }
+  .wa { position: absolute; bottom: 70px; left: 12px; width: 40px; height: 40px; border-radius: 50%; background: #bbb; display: grid; place-items: center; font-size: 9px; }
+  .note { font-size: 10px; color: #777; background: #fffbe6; border: 1px solid #eee2a8; border-radius: 6px; padding: 5px; }
+  .timeline { display: flex; flex-direction: column; gap: 6px; }
+  .timeline div { display: flex; gap: 6px; align-items: center; }
+  .notes { max-width: 1000px; margin-top: 28px; background: #fff; border-radius: 12px; padding: 16px; font-size: 13px; direction: ltr; text-align: left; }
+  .notes li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<h1>HomeCare: mobile wireframes (Arabic, RTL)</h1>
+<p class="intro">Grey boxes = layout only. No colours or real images yet. Grey numbered notes at the bottom explain each screen (in English).</p>
+
+<div class="row">
+
+  <!-- 1. HOME -->
+  <div class="screen">
+    <h2>① الرئيسية · Home</h2>
+    <div class="phone">
+      <div class="banner">متجر تجريبي — لا يتم قبول طلبات حقيقية</div>
+      <div class="header"><span class="logo">HomeCare</span><div class="icons"><span class="icon">🔍</span><span class="icon">EN</span><span class="icon">🛒</span></div></div>
+      <div class="scroll">
+        <div class="box" style="height:120px">صورة رئيسية + عنوان<br>«أجهزة رعاية منزلية موثوقة»<br>[ تسوّق الآن ]</div>
+        <div class="strip"><div>💵 الدفع عند الاستلام</div><div>🚚 توصيل ٢–٤ أيام</div><div>↩️ إرجاع ١٤ يوم</div><div>💬 واتساب</div></div>
+        <b>الأقسام</b>
+        <div class="chips"><span class="chip">الأم والطفل</span><span class="chip">المساج</span><span class="chip">العناية الشخصية</span><span class="chip">الأدوية</span></div>
+        <b>الأكثر طلبًا</b>
+        <div class="grid2">
+          <div class="card"><div class="box" style="height:80px">صورة</div><div class="line"></div><div class="line short"></div><b>٤٩٥ ج.م</b><div class="btn small">أضف للسلة</div></div>
+          <div class="card"><div class="box" style="height:80px">صورة</div><div class="line"></div><div class="line short"></div><b>٩٩٥ ج.م</b><div class="btn small">أضف للسلة</div></div>
+        </div>
+      </div>
+      <div class="wa">واتساب</div>
+    </div>
+  </div>
+
+  <!-- 2. PRODUCT -->
+  <div class="screen">
+    <h2>② المنتج · Product</h2>
+    <div class="phone">
+      <div class="banner">متجر تجريبي — لا يتم قبول طلبات حقيقية</div>
+      <div class="header"><span class="logo">HomeCare</span><div class="icons"><span class="icon">🔍</span><span class="icon">EN</span><span class="icon">🛒</span></div></div>
+      <div class="scroll">
+        <div style="font-size:10px;color:#777">الرئيسية › الأم والطفل</div>
+        <div class="box" style="height:190px">صورة المنتج<br>(اسحب لرؤية المزيد ● ○ ○)</div>
+        <b style="font-size:14px">شفاط الأنف الكهربائي للأطفال والرضع</b>
+        <div class="sum"><b style="font-size:16px">٤٩٥ ج.م</b><span style="color:#2a7">● متوفر</span></div>
+        <div style="font-size:10px;color:#666">شامل الضريبة · 💵 الدفع عند الاستلام متاح</div>
+        <div class="line"></div><div class="line mid"></div>
+        <b>المميزات</b>
+        <div class="line"></div><div class="line"></div><div class="line short"></div>
+        <div class="box" style="height:28px">▸ المواصفات ▸ طريقة الاستخدام ▸ محتويات العلبة</div>
+      </div>
+      <div class="sticky"><div class="icon">− ١ +</div><div class="btn">أضف للسلة</div></div>
+      <div class="wa">واتساب</div>
+    </div>
+  </div>
+
+  <!-- 3. CART -->
+  <div class="screen">
+    <h2>③ السلة · Cart</h2>
+    <div class="phone">
+      <div class="banner">متجر تجريبي — لا يتم قبول طلبات حقيقية</div>
+      <div class="header"><span class="logo">HomeCare</span><div class="icons"><span class="icon">🔍</span><span class="icon">EN</span><span class="icon">🛒</span></div></div>
+      <div class="scroll">
+        <b style="font-size:14px">سلة التسوق (٢)</b>
+        <div class="card" style="flex-direction:row;gap:8px"><div class="box" style="width:60px;height:60px">صورة</div><div style="flex:1;display:flex;flex-direction:column;gap:5px"><div class="line"></div><b>٤٩٥ ج.م</b><div style="display:flex;justify-content:space-between"><span class="icon" style="width:60px">− ١ +</span><span style="color:#a33">حذف</span></div></div></div>
+        <div class="card" style="flex-direction:row;gap:8px"><div class="box" style="width:60px;height:60px">صورة</div><div style="flex:1;display:flex;flex-direction:column;gap:5px"><div class="line"></div><b>٣٩٥ ج.م</b><div style="display:flex;justify-content:space-between"><span class="icon" style="width:60px">− ١ +</span><span style="color:#a33">حذف</span></div></div></div>
+        <div class="sum"><span>المجموع</span><b>٨٩٠ ج.م</b></div>
+        <div class="sum" style="color:#777"><span>التوصيل</span><span>يُحسب عند إتمام الطلب</span></div>
+        <div class="note">💵 تقدر تدفع كاش عند الاستلام</div>
+      </div>
+      <div class="sticky"><div class="btn">إتمام الطلب</div></div>
+    </div>
+  </div>
+
+  <!-- 4. CHECKOUT -->
+  <div class="screen">
+    <h2>④ إتمام الطلب · Checkout</h2>
+    <div class="phone">
+      <div class="banner">متجر تجريبي — لا يتم قبول طلبات حقيقية</div>
+      <div class="header"><span class="logo">HomeCare</span><span style="font-size:10px">🔒 دفع آمن</span></div>
+      <div class="scroll">
+        <b>بيانات التوصيل</b>
+        <div class="label">الاسم</div><div class="field">الاسم بالكامل</div>
+        <div class="label">رقم الموبايل</div><div class="field">01xxxxxxxxx</div>
+        <div class="label">المحافظة</div><div class="field">اختر المحافظة ▾</div>
+        <div class="label">المنطقة والعنوان</div><div class="field">الحي، الشارع، رقم العمارة، علامة مميزة</div>
+        <div style="font-size:10px;color:#555">☐ المستلم شخص آخر</div>
+        <b>طريقة الدفع</b>
+        <div class="radio on"><span class="dot"></span>💵 الدفع عند الاستلام</div>
+        <div class="radio"><span class="dot"></span>💳 بطاقة / محفظة إلكترونية</div>
+        <div class="sum"><span>المجموع + التوصيل (٦٠)</span><b>٩٥٠ ج.م</b></div>
+      </div>
+      <div class="sticky"><div class="btn">تأكيد الطلب · ٩٥٠ ج.م</div></div>
+    </div>
+  </div>
+
+  <!-- 5. CONFIRMED -->
+  <div class="screen">
+    <h2>⑤ تم الطلب · Order confirmed</h2>
+    <div class="phone">
+      <div class="banner">متجر تجريبي — لا يتم قبول طلبات حقيقية</div>
+      <div class="header"><span class="logo">HomeCare</span><div class="icons"><span class="icon">EN</span><span class="icon">🛒</span></div></div>
+      <div class="scroll" style="text-align:center">
+        <div class="box" style="height:70px;width:70px;border-radius:50%;margin:16px auto 0">✓</div>
+        <b style="font-size:16px">شكرًا! تم استلام طلبك</b>
+        <div>رقم الطلب</div>
+        <b style="font-size:16px;letter-spacing:1px">HC-2026-000123</b>
+        <div class="note" style="text-align:right">📞 هنتصل بيك خلال ٢٤ ساعة لتأكيد الطلب</div>
+        <b style="text-align:right">حالة الطلب</b>
+        <div class="timeline" style="text-align:right">
+          <div><span class="dot" style="background:#333"></span>تم استلام الطلب</div>
+          <div><span class="dot"></span>تم التأكيد</div>
+          <div><span class="dot"></span>تم الشحن</div>
+          <div><span class="dot"></span>تم التوصيل</div>
+        </div>
+        <div class="btn ghost">تواصل معنا على واتساب</div>
+        <div class="btn">متابعة التسوق</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <b>What each screen decides</b>
+  <ol>
+    <li><b>Home:</b> trust strip (COD · delivery · returns · WhatsApp) right under the hero, before any products. Categories as swipeable chips. 2-column product grid with "Add to cart" directly on each card.</li>
+    <li><b>Product:</b> big swipeable photo first; price + stock + "COD available" visible without scrolling; specs/how-to-use/in-the-box folded into expandable sections so the page stays short. <b>"Add to cart" is stuck to the bottom of the screen</b> so the thumb can always reach it.</li>
+    <li><b>Cart:</b> simple list, quantity + remove, subtotal. Delivery fee says "calculated at checkout" (it depends on the governorate). Sticky checkout button.</li>
+    <li><b>Checkout:</b> everything on one page, only 4 required fields, governorate as a dropdown (fixes spelling and lets us price delivery). COD pre-selected. Total updates live. Button shows the final amount.</li>
+    <li><b>Confirmed:</b> big order number (easy to read over the phone), "we'll call you" sets expectations for COD, status timeline doubles as the tracking page.</li>
+  </ol>
+  <p>Note: the WhatsApp button sits on the <b>left</b> in Arabic and moves to the right in English. Everything mirrors with the language.</p>
+</div>
+</body>
+</html>
