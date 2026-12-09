@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import catalog from "../../../products/catalog.json";
+import catalog from "../../../../products/catalog.json";
 import { Logo } from "@/components/logo";
 import { ProductCard } from "@/components/product-card";
 import { TrustStrip } from "@/components/trust-strip";
@@ -93,7 +93,7 @@ function Column({ locale }: { locale: Locale }) {
     name: locale === "ar" ? p.name_ar : p.name_en,
     price: p.price * 100, // catalog.json is in pounds; components take piasters
     imageSrc: `/images/products/${p.slug}.jpg`,
-    inStock: i !== 3,
+    stock: i === 3 ? 0 : i === 2 ? 3 : 20,
     badge: i === 0 ? t.new : undefined,
   }));
 
@@ -176,7 +176,7 @@ function Column({ locale }: { locale: Locale }) {
 
 export default function StyleGuidePage() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
+    <div className="flex w-full flex-col gap-6">
       <header dir="ltr" className="flex flex-col gap-3">
         <h1 className="text-2xl font-bold">HomeCare style guide</h1>
         <p className="text-muted">Every colour and component, in Arabic (right to left) and English (left to right).</p>
@@ -193,6 +193,6 @@ export default function StyleGuidePage() {
         <Column locale="ar" />
         <Column locale="en" />
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,4 +1,6 @@
-export type Locale = "ar" | "en";
+import type { Locale } from "@/i18n";
+
+export type { Locale };
 
 /**
  * Format a price for display. Takes PIASTERS (the way we store money everywhere),
