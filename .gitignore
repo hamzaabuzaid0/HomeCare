@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local design previews (copies of docs/design, never deployed)
 /public/_preview/
+
+# generated Prisma client (re-created by `prisma generate` / npm install)
+/src/generated/

@@ -1,0 +1,20 @@
+// One shared database client for the whole app.
+// "server-only" makes the build fail if any browser code tries to import this file,
+// so the database (and its password) can never leak to the customer's browser.
+import "server-only";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
+
+function createClient() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.");
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+}
+
+// In development, Next.js reloads files on every save. Keeping the client on globalThis
+// stops it from opening a new database connection each time.
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+
+export const db = globalForPrisma.prisma ?? createClient();
+
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
