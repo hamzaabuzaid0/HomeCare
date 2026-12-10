@@ -54,6 +54,10 @@ There are two ways the result arrives:
 
 Both use the same code, written so that receiving the result twice does no harm. This is called **idempotent**.
 
+**What we learned by testing:** when a card is **declined**, Paymob keeps the customer on its own page so they can try again, and reports the decline **only through the webhook**. A laptop can't receive that, and a customer who simply closes the tab sends nothing at all. So we added an **expiry rule**: an online order still unpaid after **75 minutes** (Paymob's page expires at 60) is cancelled and its stock goes back. If money ever arrives for an order that was already cancelled, it isn't ignored. The order gets a "PAID AFTER CANCELLATION, refund needed" note for the admin.
+
+Tested in test mode: paid order → `PAID` and stock down ✅; abandoned/declined order → `CANCELLED` and stock back ✅.
+
 ## 6. Small details that matter
 
 - Phone numbers are accepted with Arabic digits (`٠١٠…`), spaces or `+20`, and saved in one standard form.

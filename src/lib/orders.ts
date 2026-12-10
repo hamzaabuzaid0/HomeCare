@@ -128,6 +128,16 @@ export async function cancelOrderAndRestock(orderId: string, note: string, payme
 export async function applyPaymentResult(r: { paymobOrderId: number; success: boolean; pending: boolean; transactionId: string }) {
   const order = await db.order.findUnique({ where: { paymobOrderId: r.paymobOrderId } });
   if (!order) return null;
+
+  // Rare but important: money arrived for an order we already cancelled (e.g. it expired a moment before).
+  // Never ignore money silently: record it loudly so the admin can refund it.
+  if (r.success && !r.pending && order.paymentStatus === "FAILED") {
+    console.error(`Payment received for cancelled order ${order.id}: needs a refund`);
+    await db.orderEvent.create({
+      data: { orderId: order.id, status: order.status, note: `PAID AFTER CANCELLATION: refund needed (Paymob transaction ${r.transactionId})` },
+    });
+    return order;
+  }
   if (order.paymentStatus !== "PENDING" || r.pending) return order;
 
   if (r.success) {
@@ -143,4 +153,27 @@ export async function applyPaymentResult(r: { paymobOrderId: number; success: bo
     await cancelOrderAndRestock(order.id, `Online payment failed (Paymob transaction ${r.transactionId})`, "FAILED");
   }
   return db.order.findUnique({ where: { id: order.id } });
+}
+
+/** Paymob's payment page expires after 60 minutes (see paymob.ts). We wait a bit longer, in case a
+ *  last-minute payment is still on its way to us, then give up on the payment. */
+export const UNPAID_ONLINE_ORDER_MINUTES = 75;
+
+/**
+ * Cancel online orders that were never paid (customer closed the payment page, card declined, …)
+ * and put their stock back. Without this, abandoned payments would hold stock forever.
+ * Runs whenever someone places an order or opens an order page. After launch (Phase 11)
+ * a scheduled job will also run it every few minutes.
+ */
+export async function expireUnpaidOnlineOrders(): Promise<number> {
+  const cutoff = new Date(Date.now() - UNPAID_ONLINE_ORDER_MINUTES * 60_000);
+  const stale = await db.order.findMany({
+    where: { paymentMethod: "ONLINE", paymentStatus: "PENDING", status: { not: "CANCELLED" }, createdAt: { lt: cutoff } },
+    select: { id: true },
+  });
+  let cancelled = 0;
+  for (const { id } of stale) {
+    if (await cancelOrderAndRestock(id, `Online payment not completed within ${UNPAID_ONLINE_ORDER_MINUTES} minutes`, "FAILED")) cancelled++;
+  }
+  return cancelled;
 }

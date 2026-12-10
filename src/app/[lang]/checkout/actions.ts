@@ -4,7 +4,7 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
-import { createOrder, cancelOrderAndRestock, OrderError } from "@/lib/orders";
+import { createOrder, cancelOrderAndRestock, expireUnpaidOnlineOrders, OrderError } from "@/lib/orders";
 import { createIntention, paymobConfigured } from "@/lib/paymob";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
@@ -49,6 +49,9 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
   }
   const input = parsed.data;
   if (input.paymentMethod === "ONLINE" && !paymobConfigured()) return { ok: false, error: "payment" };
+
+  // Housekeeping first: free stock held by abandoned online payments, so it can be sold again
+  if ((await expireUnpaidOnlineOrders()) > 0) updateTag("products");
 
   let order;
   try {

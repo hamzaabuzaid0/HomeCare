@@ -31,8 +31,9 @@ export function paymobConfigured(): boolean {
 
 /** Safety net: refuse to run with LIVE keys, since this is a learning project. */
 function assertTestMode() {
-  if (!config.secretKey.startsWith("sk_test_") || !config.publicKey.startsWith("pk_test_")) {
-    throw new Error("Paymob keys must be TEST keys (sk_test_… / pk_test_…). Live payments are disabled in this project.");
+  // Egypt keys look like egy_sk_test_… / egy_pk_test_… (older accounts: sk_test_… / pk_test_…)
+  if (!/^(egy_)?sk_test_/.test(config.secretKey) || !/^(egy_)?pk_test_/.test(config.publicKey)) {
+    throw new Error("Paymob keys must be TEST keys (…sk_test_… / …pk_test_…). Live payments are disabled in this project.");
   }
 }
 
