@@ -2,7 +2,13 @@
 // NEXT_PUBLIC_ variables are safe to show in the browser: never put secrets in them.
 
 /** The public address of the site, used for links in WhatsApp messages, SEO and the sitemap. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+// Order of preference: an address we set ourselves (e.g. the real domain later) → the address Vercel
+// gives the project automatically (VERCEL_PROJECT_PRODUCTION_URL, without "https://") → this laptop.
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
 
 /**
  * The store's WhatsApp number in international format without "+" (e.g. 201001234567).
