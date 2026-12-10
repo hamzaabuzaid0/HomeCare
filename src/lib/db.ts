@@ -6,7 +6,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 function createClient() {
-  const connectionString = process.env.DATABASE_URL;
+  // The website prefers the POOLED address: a connection-sharing gateway built for servers that start many
+  // short-lived copies (like Vercel). Migrations (prisma.config.ts) keep using the direct DATABASE_URL.
+  const connectionString = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is missing. Copy .env.example to .env.local and fill it in.");
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }
