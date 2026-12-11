@@ -5,7 +5,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { placeOrder, type CheckoutResult, type FieldName } from "@/app/[lang]/(store)/checkout/actions";
+import { placeOrder, previewDiscount, type CheckoutResult, type FieldName } from "@/app/[lang]/(store)/checkout/actions";
+import type { DiscountProblem } from "@/lib/discount-rules";
 import { formatPrice, type Locale } from "@/lib/format";
 import { fill, type Dictionary } from "@/i18n";
 import { useCartLines, type CartProduct } from "@/components/cart-view";
@@ -30,6 +31,39 @@ export function CheckoutForm({ locale, products, governorates, onlineEnabled, t,
   const [method, setMethod] = useState<"COD" | "ONLINE">("COD");
   const [result, setResult] = useState<Extract<CheckoutResult, { ok: false }> | null>(null);
   const [pending, startTransition] = useTransition();
+  const [codeInput, setCodeInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; amount: number } | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [checkingCode, startCodeCheck] = useTransition();
+
+  // The cart can change after a code was applied: the amount is only a preview anyway
+  // (the server recalculates it when the order is placed), but drop it if the cart changed.
+  const cartKey = rows.map((r) => `${r.slug}:${r.quantity}`).join(",");
+  const [appliedFor, setAppliedFor] = useState(cartKey);
+  if (applied && appliedFor !== cartKey) {
+    setApplied(null);
+    setAppliedFor(cartKey);
+  }
+
+  const codeMessage = (problem: DiscountProblem, min?: number) =>
+    fill(t.discountErrors[problem], { min: formatPrice(min ?? 0, locale) });
+
+  function applyCode() {
+    if (!codeInput.trim()) return;
+    startCodeCheck(async () => {
+      const res = await previewDiscount({ code: codeInput, items: rows.map((r) => ({ slug: r.slug, quantity: r.quantity })) }).catch(() => null);
+      if (!res) {
+        setCodeError(t.errors.generic);
+      } else if (res.ok) {
+        setApplied({ code: res.code, amount: res.amount });
+        setAppliedFor(cartKey);
+        setCodeError(null);
+      } else {
+        setApplied(null);
+        setCodeError(codeMessage(res.problem, res.min));
+      }
+    });
+  }
 
   const fee = governorates.find((g) => g.code === governorate)?.fee;
   const bad = (f: FieldName) => result?.fields?.includes(f) ?? false;
@@ -61,11 +95,15 @@ export function CheckoutForm({ locale, products, governorates, onlineEnabled, t,
         addressLine: value("addressLine"),
         notes: value("notes"),
         paymentMethod: method,
+        discountCode: applied?.code,
       });
       if (res.ok) {
         // The cart is emptied on the confirmation page (and for card payments, only if the payment worked)
         if (res.redirectTo.startsWith("http")) window.location.href = res.redirectTo; // Paymob's page
         else router.push(res.redirectTo);
+      } else if (res.error === "discount") {
+        setApplied(null);
+        setCodeError(codeMessage(res.details?.problem ?? "notFound", res.details?.min));
       } else {
         setResult(res);
         if (res.error === "stock" || res.error === "unavailable") router.refresh(); // fetch the new stock numbers
@@ -79,7 +117,7 @@ export function CheckoutForm({ locale, products, governorates, onlineEnabled, t,
       ? fill(t.errors.soldOut, { name: result.details?.name ?? "" })
       : result?.error === "stock"
       ? fill(t.errors.stock, { name: result.details?.name ?? "", count: result.details?.count ?? 0 })
-      : result?.error
+      : result?.error && result.error !== "discount"
         ? t.errors[result.error]
         : null;
 
@@ -165,10 +203,42 @@ export function CheckoutForm({ locale, products, governorates, onlineEnabled, t,
             </li>
           ))}
         </ul>
+        <div className="flex flex-col gap-1.5 border-b border-line pb-3">
+          <label htmlFor="discountCode" className="text-sm font-semibold">{t.discountCode}</label>
+          {applied ? (
+            <div className="flex items-center justify-between gap-2 rounded-control bg-success/10 px-3 py-2 text-sm text-success">
+              <span dir="ltr" className="font-bold">{applied.code}</span>
+              <button type="button" className="font-semibold underline" onClick={() => { setApplied(null); setCodeInput(""); }}>
+                {t.removeCode}
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <TextInput
+                id="discountCode"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
+                dir="ltr"
+                autoComplete="off"
+                maxLength={30}
+                invalid={!!codeError}
+                aria-describedby={codeError ? "discountCode-error" : undefined}
+              />
+              <Button type="button" variant="secondary" onClick={applyCode} disabled={checkingCode || !codeInput.trim()}>
+                {t.apply}
+              </Button>
+            </div>
+          )}
+          {codeError && <p id="discountCode-error" role="alert" className="text-sm text-danger">{codeError}</p>}
+        </div>
         <dl className="flex flex-col gap-1.5 text-sm">
           <div className="flex justify-between"><dt>{t.subtotal}</dt><dd>{formatPrice(subtotal, locale)}</dd></div>
+          {applied && (
+            <div className="flex justify-between text-success"><dt>{fill(t.discountLine, { code: applied.code })}</dt><dd>−{formatPrice(applied.amount, locale)}</dd></div>
+          )}
           <div className="flex justify-between"><dt>{t.delivery}</dt><dd>{fee === undefined ? <span className="text-muted">{t.deliveryChoose}</span> : formatPrice(fee, locale)}</dd></div>
-          <div className="flex justify-between border-t border-line pt-2 text-lg font-bold"><dt>{t.total}</dt><dd>{formatPrice(subtotal + (fee ?? 0), locale)}</dd></div>
+          <div className="flex justify-between border-t border-line pt-2 text-lg font-bold"><dt>{t.total}</dt><dd>{formatPrice(subtotal - (applied?.amount ?? 0) + (fee ?? 0), locale)}</dd></div>
         </dl>
         <p className="text-xs text-muted">{t.vatNote}</p>
         <Button type="submit" size="lg" fullWidth disabled={pending || problems}>

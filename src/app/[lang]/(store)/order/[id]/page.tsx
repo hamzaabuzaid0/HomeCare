@@ -71,6 +71,9 @@ async function OrderDetails({ params, searchParams }: PageProps<"/[lang]/order/[
         </ul>
         <dl className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt>{t.checkout.subtotal}</dt><dd>{formatPrice(order.subtotal, locale)}</dd></div>
+          {order.discountAmount > 0 && (
+            <div className="flex justify-between text-success"><dt>{fill(t.checkout.discountLine, { code: order.discountCode ?? "" })}</dt><dd>−{formatPrice(order.discountAmount, locale)}</dd></div>
+          )}
           <div className="flex justify-between"><dt>{t.checkout.delivery}</dt><dd>{formatPrice(order.deliveryFee, locale)}</dd></div>
           <div className="flex justify-between text-lg font-bold"><dt>{t.checkout.total}</dt><dd>{formatPrice(order.total, locale)}</dd></div>
         </dl>

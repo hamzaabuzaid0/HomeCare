@@ -10,7 +10,8 @@ import "server-only";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { canCollectCash, canMoveTo, RESTOCKING } from "@/lib/order-rules";
-import type { PaymentMethod } from "@/generated/prisma/client";
+import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
+import type { PaymentMethod, Prisma } from "@/generated/prisma/client";
 
 export type OrderInput = {
   locale: "ar" | "en";
@@ -23,12 +24,13 @@ export type OrderInput = {
   addressLine: string;
   notes?: string;
   paymentMethod: PaymentMethod;
+  discountCode?: string;
 };
 
 export class OrderError extends Error {
   constructor(
-    public code: "empty" | "unavailable" | "stock" | "governorate",
-    public details: { name?: string; count?: number } = {},
+    public code: "empty" | "unavailable" | "stock" | "governorate" | "discount",
+    public details: { name?: string; count?: number; problem?: DiscountProblem; min?: number } = {},
   ) {
     super(code);
   }
@@ -74,6 +76,24 @@ export async function createOrder(input: OrderInput) {
     const subtotal = lines.reduce((sum, { item, product }) => sum + product.price * item.quantity, 0);
     const deliveryFee = governorate.deliveryFee;
 
+    // Discount code: checked again HERE (the browser's preview could be old or faked), and its use
+    // is counted in the same transaction, "only if uses are still left", so a code limited to
+    // 100 uses can never be used 101 times, even by two customers at the same moment.
+    let discount: { id: string; code: string; amount: number } | null = null;
+    if (input.discountCode) {
+      const code = normalizeCode(input.discountCode);
+      const d = await tx.discount.findUnique({ where: { code } });
+      const problem = discountProblem(d, subtotal);
+      if (problem || !d) throw new OrderError("discount", { problem: problem ?? "notFound", min: d?.minSubtotal });
+      const counted = await tx.discount.updateMany({
+        where: { id: d.id, isActive: true, OR: [{ maxUses: null }, { usedCount: { lt: d.maxUses ?? 0 } }] },
+        data: { usedCount: { increment: 1 } },
+      });
+      if (counted.count === 0) throw new OrderError("discount", { problem: "usedUp" });
+      discount = { id: d.id, code: d.code, amount: discountAmount(d, subtotal) };
+    }
+    const discountTotal = discount?.amount ?? 0;
+
     return tx.order.create({
       data: {
         paymentMethod: input.paymentMethod,
@@ -86,7 +106,10 @@ export async function createOrder(input: OrderInput) {
         notes: input.notes || null,
         subtotal,
         deliveryFee,
-        total: subtotal + deliveryFee,
+        discountId: discount?.id ?? null,
+        discountCode: discount?.code ?? null,
+        discountAmount: discountTotal,
+        total: subtotal - discountTotal + deliveryFee,
         locale: input.locale,
         items: {
           // Snapshot: name and price are COPIED, so this order never changes when the product does
@@ -106,6 +129,18 @@ export async function createOrder(input: OrderInput) {
   });
 }
 
+/** Undo what placing the order took: put the items back in stock and give the discount use back. */
+async function releaseOrder(tx: Prisma.TransactionClient, orderId: string) {
+  const order = await tx.order.findUnique({ where: { id: orderId }, select: { discountId: true, items: { select: { productId: true, quantity: true } } } });
+  if (!order) return;
+  for (const item of order.items) {
+    await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+  }
+  if (order.discountId) {
+    await tx.discount.updateMany({ where: { id: order.discountId, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
+  }
+}
+
 /** Cancel an order and put its items back in stock. Safe to call twice: only acts on a non-cancelled order. */
 export async function cancelOrderAndRestock(orderId: string, note: string, paymentStatus?: "FAILED") {
   return db.$transaction(async (tx) => {
@@ -114,10 +149,7 @@ export async function cancelOrderAndRestock(orderId: string, note: string, payme
       data: { status: "CANCELLED", ...(paymentStatus ? { paymentStatus } : {}) },
     });
     if (changed.count === 0) return false; // already cancelled/returned: don't restock twice
-    const items = await tx.orderItem.findMany({ where: { orderId } });
-    for (const item of items) {
-      await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
-    }
+    await releaseOrder(tx, orderId);
     await tx.orderEvent.create({ data: { orderId, status: "CANCELLED", note } });
     return true;
   });
@@ -195,13 +227,22 @@ export async function moveOrder(orderId: string, from: OrderStatus, to: OrderSta
     const changed = await tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to } });
     if (changed.count === 0) return "conflict" as const;
 
-    if (RESTOCKING.includes(to)) {
-      const items = await tx.orderItem.findMany({ where: { orderId }, select: { productId: true, quantity: true } });
-      for (const item of items) {
-        await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
-      }
-    }
+    if (RESTOCKING.includes(to)) await releaseOrder(tx, orderId);
     await tx.orderEvent.create({ data: { orderId, status: to, note: note || null, actorName } });
+    return "ok" as const;
+  });
+}
+
+/** The money went back to the customer (Paymob refund, or cash handed back). */
+export async function markRefunded(orderId: string, actorName: string) {
+  return db.$transaction(async (tx) => {
+    const changed = await tx.order.updateMany({
+      where: { id: orderId, paymentStatus: "PAID", status: { in: ["CANCELLED", "RETURNED"] } },
+      data: { paymentStatus: "REFUNDED" },
+    });
+    if (changed.count === 0) return "conflict" as const;
+    const o = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } });
+    await tx.orderEvent.create({ data: { orderId, status: o.status, note: "Refunded to the customer", actorName } });
     return "ok" as const;
   });
 }

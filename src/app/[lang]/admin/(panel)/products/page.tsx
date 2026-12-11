@@ -3,13 +3,14 @@
 // and it includes HIDDEN products, which the shop never shows.
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { can } from "@/lib/permissions";
 import { formatPrice } from "@/lib/format";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { ProductRow } from "@/components/admin/product-row";
-import { Alert, Card, TableSkeleton } from "@/components/admin/ui";
+import { Alert, Card, TableSkeleton, buttonClass } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -44,6 +45,11 @@ async function Products() {
   return (
     <>
       {!canEdit && <Alert tone="warning">{t.admin.products.ownerOnly}</Alert>}
+      {can(user.role, { product: ["create"] }) && (
+        <Link href={`/${locale}/admin/products/new`} className={`${buttonClass} self-start`}>
+          {t.admin.products.addNew}
+        </Link>
+      )}
       <Card>
         <ul className="flex flex-col divide-y divide-line">
           {products.map((p) => (

@@ -4,7 +4,7 @@
 import { useState, useTransition } from "react";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import type { Dictionary } from "@/i18n";
-import { changeOrderStatus, markCashCollected, type ActionResult } from "@/app/[lang]/admin/(panel)/orders/actions";
+import { changeOrderStatus, markCashCollected, markOrderRefunded, type ActionResult } from "@/app/[lang]/admin/(panel)/orders/actions";
 import { Alert, buttonClass, inputClass, secondaryButtonClass } from "@/components/admin/ui";
 
 type Labels = Dictionary["admin"]["order"];
@@ -70,5 +70,21 @@ export function OrderActions(props: { orderId: string; status: OrderStatus; step
       )}
       {error && <Alert>{error}</Alert>}
     </div>
+  );
+}
+
+/** Shown while a cancelled/returned order still holds the customer's money. */
+export function RefundButton({ orderId, label, confirmText }: { orderId: string; label: string; confirmText: string }) {
+  const [pending, startTransition] = useTransition();
+  return (
+    <button
+      className={`${secondaryButtonClass} self-start`}
+      disabled={pending}
+      onClick={() => {
+        if (window.confirm(confirmText)) startTransition(async () => void (await markOrderRefunded(orderId)));
+      }}
+    >
+      {label}
+    </button>
   );
 }

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { OrderStatus } from "@/generated/prisma/enums";
 import { audit, requireAdminAction } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { collectCash, moveOrder, orderNumber } from "@/lib/orders";
+import { collectCash, markRefunded, moveOrder, orderNumber } from "@/lib/orders";
 import { RESTOCKING } from "@/lib/order-rules";
 
 export type ActionResult = { ok: true } | { ok: false; error: "conflict" | "reason" | "generic" };
@@ -51,5 +51,15 @@ export async function markCashCollected(orderId: string): Promise<ActionResult> 
   refresh();
   if (result !== "ok") return { ok: false, error: "conflict" };
   await audit(user, "order.cash", await label(orderId));
+  return { ok: true };
+}
+
+export async function markOrderRefunded(orderId: string): Promise<ActionResult> {
+  if (typeof orderId !== "string" || orderId.length > 40) return { ok: false, error: "generic" };
+  const user = await requireAdminAction({ order: ["cancel"] });
+  const result = await markRefunded(orderId, user.name);
+  refresh();
+  if (result !== "ok") return { ok: false, error: "conflict" };
+  await audit(user, "order.refunded", await label(orderId));
   return { ok: true };
 }

@@ -113,3 +113,69 @@ log always make sense.
 - State machines for business workflows
 - Optimistic concurrency: the "two people at once" problems
 - Pagination, indexes and audit logs for data that grows forever
+
+---
+
+# Phase 7 (part 2): discounts, customers, sales, new products
+
+| Screen | Who | What it does |
+|---|---|---|
+| **Dashboard** | owner | Sales today / 7 / 30 days, daily chart, best sellers, what needs attention |
+| **Discounts** | owner creates, staff sees | Codes like `RAMADAN10`: % or EGP off, minimum order, dates, usage limit |
+| **Customers** | owner + staff | Everyone who ordered, grouped by mobile number |
+| **New product** | owner | Names, descriptions, price, stock and up to 6 photos |
+
+## 10. Discount codes: the server decides
+
+The checkout shows the discount as a **preview**. When the order is placed, the server checks the
+code **again from scratch** (active? started? expired? minimum reached? uses left?). Someone editing the
+page in their browser can't give themselves a discount.
+
+**The "last use" race:** a code with 1 use left, two customers press "Place order" together. Both
+checks see "1 left"… and both would get it. So the use is counted *inside the order transaction* with
+"add 1 **only if** uses are still left". The second customer is told "used up". (We tested exactly this.)
+Cancelled or returned orders give the use back.
+
+**Time zones:** "ends 31 December" means the end of 31 December **in Cairo**. The database stores
+moments in UTC, and Egypt has summer time (UTC+3) and winter time (UTC+2), so we ask the built-in
+time-zone database (`src/lib/cairo-time.ts`) instead of hard-coding "+2".
+
+## 11. Reports: let the database do the maths
+
+The dashboard never loads all orders. It asks the database for the answers (`SUM`, `COUNT`,
+`GROUP BY day`), and gets back a few small rows. That stays fast with 100 or 1,000,000 orders.
+Customers work the same way: there are no customer accounts (guest checkout), so a "customer" is one
+`GROUP BY customerPhone`, a page at a time.
+
+**What is a sale?** It must be defined once and used everywhere: not cancelled or returned, and either
+cash on delivery or paid online. An unpaid online order isn't money yet.
+
+**SQL injection:** the reports use raw SQL, but every value goes in as a *parameter*
+(`Prisma.sql\`... ${value}\``), never glued into the text. The database treats it as data, never as
+commands, so a "name" like `'; DROP TABLE "Order"; --` is just a strange name.
+
+## 12. File uploads: a classic attack door
+
+- **In the browser:** photos are shrunk to max 1600 px WebP before uploading (a 6 MB phone photo becomes
+  a few hundred KB): faster, cheaper, and the shop loads quicker.
+- **On the server, checked again:** owner only, at most 6 files, max 1.5 MB each, and the file type is
+  read from its **first bytes** ("magic numbers"), not its name: `virus.exe` renamed to `photo.jpg` fails.
+- **We choose the file name**, plus a random part. Nothing typed by a user becomes a path.
+- **No orphans:** if saving the product fails after uploading, the photos are deleted again.
+- **Where:** Vercel Blob, a file store with a CDN. The database only keeps the photo's address.
+  `next.config.ts` allows images only from that storage (`remotePatterns`).
+- New products start **hidden**, so nothing half-finished reaches customers.
+
+## 13. Charts that are easy to read
+
+One colour (one series, so no legend), thin bars, a few light gridlines, round-number scale, details
+on hover, and a "show as table" for screen readers. Plain HTML/CSS drawn on the server: no chart library.
+
+## What you learned (part 2)
+
+- Never trust the browser's prices or discounts: recalculate on the server
+- Race conditions on limited things (stock, code uses) and the "update only if" fix
+- Time zones and daylight saving time
+- Aggregation in the database (`SUM`, `GROUP BY`) instead of in your code
+- Parameterised SQL vs SQL injection
+- Safe file uploads

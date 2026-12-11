@@ -15,7 +15,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
-          <Link href={`/${locale}/admin/orders`} className="me-4 font-bold text-primary-800">
+          <Link href={`/${locale}/admin`} className="me-4 font-bold text-primary-800">
             {t.admin.title}
           </Link>
           <Suspense fallback={<Skeleton className="h-9 w-80" />}>
@@ -32,8 +32,11 @@ async function AdminNav() {
   const [user, locale, t] = await Promise.all([requireAdmin(), getLocale(), getDictionary()]);
   const base = `/${locale}/admin`;
   const links = [
+    { href: `${base}/dashboard`, label: t.admin.nav.dashboard, show: can(user.role, { report: ["view"] }) },
     { href: `${base}/orders`, label: t.admin.nav.orders, show: can(user.role, { order: ["view"] }) },
     { href: `${base}/products`, label: t.admin.nav.products, show: can(user.role, { product: ["view"] }) },
+    { href: `${base}/discounts`, label: t.admin.nav.discounts, show: can(user.role, { discount: ["view"] }) },
+    { href: `${base}/customers`, label: t.admin.nav.customers, show: can(user.role, { customer: ["view"] }) },
     { href: `${base}/staff`, label: t.admin.nav.staff, show: can(user.role, { user: ["list"] }) },
     { href: `${base}/activity`, label: t.admin.nav.activity, show: can(user.role, { audit: ["view"] }) },
   ];

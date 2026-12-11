@@ -9,7 +9,10 @@ import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 const statement = {
   ...defaultStatements,
   order: ["view", "update", "cancel"],
-  product: ["view", "update"],
+  product: ["view", "update", "create"],
+  discount: ["view", "manage"],
+  customer: ["view"],
+  report: ["view"], // sales dashboard: revenue is the owner's business
   audit: ["view"],
 } as const;
 
@@ -19,15 +22,21 @@ export const ac = createAccessControl(statement);
 export const owner = ac.newRole({
   ...adminAc.statements,
   order: ["view", "update", "cancel"],
-  product: ["view", "update"],
+  product: ["view", "update", "create"],
+  discount: ["view", "manage"],
+  customer: ["view"],
+  report: ["view"],
   audit: ["view"],
 });
 
-/** Staff handle orders day to day (confirm by phone, ship, deliver, cancel) and can SEE products,
- *  but cannot change prices or stock, and cannot manage accounts. */
+/** Staff handle orders day to day (confirm by phone, ship, deliver, cancel), can SEE products,
+ *  discount codes (to answer customers) and customers (to call them), but cannot change prices,
+ *  stock or codes, cannot see sales figures, and cannot manage accounts. */
 export const staff = ac.newRole({
   order: ["view", "update", "cancel"],
   product: ["view"],
+  discount: ["view"],
+  customer: ["view"],
 });
 
 export const roles = { owner, staff };

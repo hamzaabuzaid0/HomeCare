@@ -10,6 +10,7 @@ import { createIntention, paymobConfigured } from "@/lib/paymob";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
 import { MAX_PER_ITEM } from "@/lib/cart-rules";
+import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
 
 /** Accept phone numbers the way people actually type them: Arabic digits, spaces, +20… */
 const schema = z.object({
@@ -26,13 +27,44 @@ const schema = z.object({
   addressLine: z.string().trim().min(5, "addressLine").max(200, "addressLine"),
   notes: z.string().trim().max(300).optional(),
   paymentMethod: z.enum(["COD", "ONLINE"]),
+  discountCode: z.string().max(40).optional(),
 });
 
 export type CheckoutInput = z.input<typeof schema>;
 export type FieldName = "name" | "phone" | "email" | "governorate" | "area" | "addressLine";
 export type CheckoutResult =
   | { ok: true; redirectTo: string }
-  | { ok: false; fields?: FieldName[]; error?: "empty" | "unavailable" | "stock" | "payment" | "generic"; details?: { name?: string; count?: number } };
+  | {
+      ok: false;
+      fields?: FieldName[];
+      error?: "empty" | "unavailable" | "stock" | "discount" | "payment" | "generic";
+      details?: { name?: string; count?: number; problem?: DiscountProblem; min?: number };
+    };
+
+const previewSchema = z.object({
+  code: z.string().max(40),
+  items: schema.shape.items,
+});
+
+export type DiscountPreview = { ok: true; code: string; amount: number } | { ok: false; problem: DiscountProblem; min?: number };
+
+/**
+ * "Apply" button: tells the customer what the code is worth for THIS cart, using prices from the
+ * database. It's only a preview: placing the order checks the code again from scratch.
+ */
+export async function previewDiscount(raw: z.input<typeof previewSchema>): Promise<DiscountPreview> {
+  const parsed = previewSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, problem: "notFound" };
+  const code = normalizeCode(parsed.data.code);
+  const [d, products] = await Promise.all([
+    db.discount.findUnique({ where: { code } }),
+    db.product.findMany({ where: { slug: { in: parsed.data.items.map((i) => i.slug) }, isActive: true }, select: { slug: true, price: true } }),
+  ]);
+  const subtotal = parsed.data.items.reduce((sum, i) => sum + (products.find((p) => p.slug === i.slug)?.price ?? 0) * i.quantity, 0);
+  const problem = discountProblem(d, subtotal);
+  if (problem || !d) return { ok: false, problem: problem ?? "notFound", min: d?.minSubtotal };
+  return { ok: true, code: d.code, amount: discountAmount(d, subtotal) };
+}
 
 export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
   const parsed = schema.safeParse(raw);
@@ -72,10 +104,15 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
     const { checkoutUrl, paymobOrderId } = await createIntention({
       orderId: order.id,
       amount: order.total,
-      items: [
-        ...order.items.map((i) => ({ name: i.nameEn, amount: i.unitPrice, quantity: i.quantity })),
-        { name: "Delivery", amount: order.deliveryFee, quantity: 1 },
-      ],
+      // Paymob checks that the lines add up to the amount. With a discount, the per-product prices
+      // no longer add up, so we send one line for the whole order instead.
+      items:
+        order.discountAmount > 0
+          ? [{ name: `HomeCare order (code ${order.discountCode})`, amount: order.total, quantity: 1 }]
+          : [
+              ...order.items.map((i) => ({ name: i.nameEn, amount: i.unitPrice, quantity: i.quantity })),
+              { name: "Delivery", amount: order.deliveryFee, quantity: 1 },
+            ],
       customer: {
         name: order.customerName,
         phone: order.customerPhone,

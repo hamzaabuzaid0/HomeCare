@@ -126,7 +126,13 @@ model Order {
 
   subtotal    Int // piasters, calculated on the server
   deliveryFee Int
-  total       Int
+  total       Int // subtotal − discountAmount + deliveryFee
+
+  // Discount code used (copied, like item prices: the order never changes if the code does)
+  discount       Discount? @relation(fields: [discountId], references: [id], onDelete: SetNull)
+  discountId     String?
+  discountCode   String?
+  discountAmount Int       @default(0) // piasters taken off the subtotal
 
   locale    String       @default("ar")
   items     OrderItem[]
@@ -166,6 +172,29 @@ model OrderEvent {
   createdAt DateTime    @default(now())
 
   @@index([orderId, createdAt])
+}
+
+// ───────────── Discount codes ─────────────
+
+enum DiscountType {
+  PERCENT // value = 1…90 (% off the products, not the delivery)
+  FIXED // value = piasters off the products
+}
+
+model Discount {
+  id          String       @id @default(cuid())
+  code        String       @unique // stored in CAPITALS, e.g. "RAMADAN10"
+  type        DiscountType
+  value       Int
+  minSubtotal Int          @default(0) // piasters; 0 = no minimum
+  startsAt    DateTime?
+  endsAt      DateTime?
+  maxUses     Int? // empty = unlimited
+  usedCount   Int          @default(0) // counted when an order is placed, given back if it's cancelled
+  isActive    Boolean      @default(true)
+  orders      Order[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
 // Every change an admin makes (prices, stock, accounts, order status…), kept forever.

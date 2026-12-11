@@ -38,3 +38,8 @@ export function canMoveTo(order: OrderLike, to: OrderStatus): boolean {
 export function canCollectCash(order: OrderLike): boolean {
   return order.paymentMethod === "COD" && order.status === "DELIVERED" && order.paymentStatus === "PENDING";
 }
+
+/** Money was received but the order was cancelled/returned: the customer must get it back. */
+export function needsRefund(o: { status: OrderStatus; paymentStatus: string }) {
+  return o.paymentStatus === "PAID" && RESTOCKING.includes(o.status);
+}

@@ -1,5 +1,6 @@
 // One order, everything the team needs to process it: customer (call / WhatsApp), address, items,
 // money, the full history (who did what, when), and the buttons for the next step.
+import { fill } from "@/i18n";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,10 +8,10 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { orderNumber } from "@/lib/orders";
-import { canCollectCash, nextSteps } from "@/lib/order-rules";
+import { canCollectCash, needsRefund, nextSteps } from "@/lib/order-rules";
 import { formatPrice } from "@/lib/format";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { OrderActions } from "@/components/admin/order-actions";
+import { OrderActions, RefundButton } from "@/components/admin/order-actions";
 import { Alert, Badge, Card, Skeleton } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Order" };
@@ -43,7 +44,6 @@ async function OrderDetail({ params }: { params: PageProps<"/[lang]/admin/orders
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" });
   const intlPhone = (p: string) => `20${p.replace(/^0/, "")}`;
   const name = (ar: string, en: string) => (locale === "ar" ? ar : en);
-  const paidOnline = order.paymentMethod === "ONLINE" && order.paymentStatus === "PAID";
 
   return (
     <div className="flex flex-col gap-4">
@@ -68,9 +68,10 @@ async function OrderDetail({ params }: { params: PageProps<"/[lang]/admin/orders
                 <Alert tone="warning">{tt.waitingPayment}</Alert>
               </div>
             )}
-            {paidOnline && order.status === "CANCELLED" && (
-              <div className="mb-3">
-                <Alert tone="warning">{tt.refundNeeded}</Alert>
+            {needsRefund(order) && (
+              <div className="mb-3 flex flex-col gap-2">
+                <Alert tone="warning">{order.paymentMethod === "ONLINE" ? tt.refundNeeded : tt.refundCash}</Alert>
+                <RefundButton orderId={order.id} label={tt.markRefunded} confirmText={tt.confirmRefunded} />
               </div>
             )}
             <OrderActions orderId={order.id} status={order.status} steps={nextSteps(order)} canCollectCash={canCollectCash(order)} t={tt} />
@@ -93,6 +94,12 @@ async function OrderDetail({ params }: { params: PageProps<"/[lang]/admin/orders
                 <dt>{tt.subtotal}</dt>
                 <dd>{formatPrice(order.subtotal, locale)}</dd>
               </div>
+              {order.discountAmount > 0 && (
+                <div className="flex justify-between text-success">
+                  <dt>{fill(t.checkout.discountLine, { code: order.discountCode ?? "" })}</dt>
+                  <dd>−{formatPrice(order.discountAmount, locale)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt>{tt.delivery}</dt>
                 <dd>{formatPrice(order.deliveryFee, locale)}</dd>
