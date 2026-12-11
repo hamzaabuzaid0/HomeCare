@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { fill } from "@/i18n";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { db } from "@/lib/db";
@@ -31,6 +32,7 @@ function maskPhone(phone: string) {
 
 async function OrderDetails({ params, searchParams }: PageProps<"/[lang]/order/[id]">) {
   const [{ id }, query, locale, t] = await Promise.all([params, searchParams, getLocale(), getDictionary()]);
+  await connection(); // read the clock at request time, not while pre-building the page
   await expireUnpaidOnlineOrders(); // an old unpaid order shows as cancelled, not "waiting" forever
   const order = await db.order.findUnique({ where: { id }, include: { items: true, governorate: true } });
   if (!order) notFound();
