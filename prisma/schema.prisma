@@ -134,6 +134,8 @@ model Order {
   discountCode   String?
   discountAmount Int       @default(0) // piasters taken off the subtotal
 
+  messages Message[]
+
   locale    String       @default("ar")
   items     OrderItem[]
   events    OrderEvent[]
@@ -172,6 +174,44 @@ model OrderEvent {
   createdAt DateTime    @default(now())
 
   @@index([orderId, createdAt])
+}
+
+// ───────────── Messages (outbox) ─────────────
+// Every email / Telegram alert / WhatsApp message is SAVED first, then sent. If sending fails
+// (service down, wrong key…) nothing is lost: it shows as FAILED in the admin and can be retried.
+
+enum MessageChannel {
+  EMAIL
+  TELEGRAM
+  WHATSAPP // sent by a person, from their own WhatsApp (click-to-send)
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED // nothing to send to (no email given) or the service isn't set up
+}
+
+model Message {
+  id        String         @id @default(cuid())
+  order     Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderId   String?
+  event     String // placed, paid, shipped, delivered, cancelled, newOrder…
+  channel   MessageChannel
+  to        String
+  subject   String?
+  body      String // email HTML, or plain text
+  status    MessageStatus  @default(QUEUED)
+  error     String?
+  attempts  Int            @default(0)
+  dedupeKey String?        @unique // the same message is never queued twice (e.g. "paid" arrives twice)
+  createdAt DateTime       @default(now())
+  sentAt    DateTime?
+
+  @@index([createdAt])
+  @@index([orderId])
+  @@index([status, createdAt])
 }
 
 // ───────────── Discount codes ─────────────

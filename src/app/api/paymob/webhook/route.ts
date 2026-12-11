@@ -5,6 +5,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { applyPaymentResult } from "@/lib/orders";
+import { notifyOrder } from "@/lib/notify";
 import { verifyHmac } from "@/lib/paymob";
 
 /** Read "order.id" or "source_data.pan" from a nested object */
@@ -21,12 +22,14 @@ export async function POST(request: NextRequest) {
     return new NextResponse("Invalid signature", { status: 401 });
   }
 
-  await applyPaymentResult({
+  const order = await applyPaymentResult({
     paymobOrderId: Number(pick(obj, "order.id")),
     success: pick(obj, "success") === true,
     pending: pick(obj, "pending") === true,
     transactionId: String(pick(obj, "id") ?? ""),
   });
+  // Paid: confirmation email + owner alert (the return page may report the same payment: deduplicated)
+  if (order?.paymentStatus === "PAID") await notifyOrder(order.id, "paid", { alertOwner: true });
   revalidateTag("products", { expire: 0 });
 
   // Always answer 200 quickly once verified, or Paymob keeps retrying

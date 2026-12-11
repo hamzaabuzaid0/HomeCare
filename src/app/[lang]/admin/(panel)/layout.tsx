@@ -37,6 +37,7 @@ async function AdminNav() {
     { href: `${base}/products`, label: t.admin.nav.products, show: can(user.role, { product: ["view"] }) },
     { href: `${base}/discounts`, label: t.admin.nav.discounts, show: can(user.role, { discount: ["view"] }) },
     { href: `${base}/customers`, label: t.admin.nav.customers, show: can(user.role, { customer: ["view"] }) },
+    { href: `${base}/messages`, label: t.admin.nav.messages, show: can(user.role, { order: ["view"] }) },
     { href: `${base}/staff`, label: t.admin.nav.staff, show: can(user.role, { user: ["list"] }) },
     { href: `${base}/activity`, label: t.admin.nav.activity, show: can(user.role, { audit: ["view"] }) },
   ];

@@ -4,6 +4,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { applyPaymentResult } from "@/lib/orders";
+import { notifyOrder } from "@/lib/notify";
 import { verifyHmac } from "@/lib/paymob";
 import { siteUrl } from "@/lib/site";
 
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest) {
     transactionId: q.get("id") ?? "",
   });
   if (!order) return new NextResponse("Order not found", { status: 404 });
+  if (order.paymentStatus === "PAID") await notifyOrder(order.id, "paid", { alertOwner: true });
 
   revalidateTag("products", { expire: 0 }); // stock may have been put back after a failed payment
   return NextResponse.redirect(`${siteUrl}/${order.locale}/order/${order.id}?placed=1`, 303);

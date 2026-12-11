@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n";
-import { createStaff, setStaffAccess } from "@/app/[lang]/admin/(panel)/staff/actions";
+import { createStaff, setStaffAccess, setStaffPassword } from "@/app/[lang]/admin/(panel)/staff/actions";
 import { Alert, buttonClass, inputClass, secondaryButtonClass } from "@/components/admin/ui";
 
 type Labels = Dictionary["admin"]["staff"];
@@ -56,5 +56,41 @@ export function AccessButton({ userId, banned, t }: { userId: string; banned: bo
     >
       {banned ? t.restore : t.remove}
     </button>
+  );
+}
+
+export function ResetPasswordForm({ userId, t }: { userId: string; t: Labels }) {
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <button className={`${secondaryButtonClass} min-h-9 text-sm`} onClick={() => { setOpen(true); setMessage(null); }}>
+          {t.resetPassword}
+        </button>
+        {message?.ok && <span role="status" className="text-sm font-semibold text-success">{message.text}</span>}
+      </div>
+    );
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const password = String(new FormData(e.currentTarget).get("password") ?? "");
+    startTransition(async () => {
+      const r = await setStaffPassword(userId, password);
+      setMessage(r.ok ? { ok: true, text: t.passwordSet } : { ok: false, text: t.errors[r.error] });
+      if (r.ok) setOpen(false);
+    });
+  }
+  return (
+    <form onSubmit={submit} className="flex w-full flex-wrap items-end gap-2">
+      <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm font-semibold">
+        {t.newPassword}
+        <input name="password" type="password" required minLength={10} maxLength={128} dir="ltr" autoComplete="new-password" className={inputClass} />
+      </label>
+      <button className={buttonClass} disabled={pending}>{t.resetPassword}</button>
+      {message && <div className="w-full"><Alert tone={message.ok ? "success" : "danger"}>{message.text}</Alert></div>}
+    </form>
   );
 }

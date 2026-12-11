@@ -9,6 +9,7 @@ import { createOrder, cancelOrderAndRestock, expireUnpaidOnlineOrders, OrderErro
 import { createIntention, paymobConfigured } from "@/lib/paymob";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
+import { notifyOrder } from "@/lib/notify";
 import { MAX_PER_ITEM } from "@/lib/cart-rules";
 import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
 
@@ -97,7 +98,10 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
   updateTag("products");
 
   const orderPage = `/${input.locale}/order/${order.id}?placed=1`;
-  if (input.paymentMethod === "COD") return { ok: true, redirectTo: orderPage };
+  if (input.paymentMethod === "COD") {
+    await notifyOrder(order.id, "placed", { alertOwner: true }); // card orders are announced once PAID
+    return { ok: true, redirectTo: orderPage };
+  }
 
   // Online payment: ask Paymob for a payment page
   try {

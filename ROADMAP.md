@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 7 ✅ done (secure admin with sales dashboard, orders, products + photo upload, discount codes, customers, staff, audit log) · live demo at https://home-care-steel.vercel.app → Phase 8 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 8 ✅ done (order emails in Arabic/English, Telegram new-order alerts, WhatsApp click-to-send, message outbox with retry) · live demo at https://home-care-steel.vercel.app → Phase 9 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -186,7 +186,7 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - Basic sales dashboard
 - **You'll learn:** CRUD (create/read/update/delete), access control, building internal tools
 
-### Phase 8 — Emails & notifications · *~4–6 h*
+### Phase 8 — Emails & notifications · *~4–6 h* · ✅
 - Order confirmation, shipped, password reset (in the customer's language)
 - SMS/WhatsApp order updates (test mode)
 - Admin alert on new orders
@@ -291,3 +291,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-11 | 11 (early) | Deployed early to **Vercel** (free Hobby plan, Frankfurt region) at https://home-care-steel.vercel.app, auto-deploys on every push to main. Database via Neon's pooled connection. Live tests: paid card order → PAID + stock down; declined card → cancelled by Paymob's **webhook** within a minute + stock back; fake payment messages rejected (HMAC). Still hidden from Google. |
 | 2026-12-11 | 7 🟡 | **Part 1 done.** Better Auth (scrypt passwords, httpOnly session cookie, public sign-up disabled), mandatory TOTP 2FA with backup codes, owner/staff roles checked on the server for every page and action, login rate limiting stored in the database (works on Vercel), admin in Arabic + English. Orders: paginated + indexed list, search by number/phone/name, workflow NEW→CONFIRMED→SHIPPED→DELIVERED, cancel/return with reason + restock, cash collected, two-admins-at-once protection. Products: owner edits price/stock/visibility, lost-update protection, shop updates instantly. Staff: add, remove access (signs out everywhere). Audit log of every change. Added the missing index for expiring unpaid orders. Tested end to end with temporary accounts (deleted afterwards). |
 | 2026-12-11 | 7 ✅ | **Part 2 done.** Discount codes (% or EGP off, minimum order, start/end dates in Cairo time, usage limit counted inside the order transaction so a one-use code can't be used twice at the same moment; given back on cancel/return). Customers list grouped by mobile number (one GROUP BY query, paginated). Sales dashboard (today/7/30 days, daily chart, best sellers, needs attention: orders to confirm, low stock, refunds) + "mark as refunded". New products with photos: shrunk to WebP in the browser, checked by their first bytes on the server, stored in Vercel Blob (public, Frankfurt), start hidden. Staff can see codes and customers but not sales. Tested end to end, test data deleted. |
+| 2026-12-11 | 8 ✅ | Every message is saved first in a **Message outbox** table, then sent in the background (`after()`); a unique key per order+event+channel stops duplicates, failed sends keep the error and can be retried from the new admin **Messages** page (with a safe sandboxed email preview). Emails via **Resend** in the customer's language (placed, paid, shipped, delivered, cancelled with reason). Owner gets a **Telegram** alert for every new order (COD at once, card when paid). **WhatsApp** click-to-send on each order (message built on the server, logged with who sent it). Owner can **set a new password** for staff (signs them out everywhere; password never logged). Tested end to end with Resend's test inbox and a real Telegram bot; test data deleted. |

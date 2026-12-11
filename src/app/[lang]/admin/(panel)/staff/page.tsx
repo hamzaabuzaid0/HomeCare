@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { isAdminRole } from "@/lib/permissions";
 import { getDictionary } from "@/i18n/server";
-import { AccessButton, AddStaffForm } from "@/components/admin/staff-forms";
+import { AccessButton, AddStaffForm, ResetPasswordForm } from "@/components/admin/staff-forms";
 import { Badge, Card, TableSkeleton } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Staff" };
@@ -50,6 +50,7 @@ async function StaffList() {
               </span>
               <Badge value={u.banned ? "CANCELLED" : "DELIVERED"} label={u.banned ? ts.removed : ts.active} />
               {u.role === "staff" && u.id !== me.id && <AccessButton userId={u.id} banned={!!u.banned} t={ts} />}
+              {u.role === "staff" && u.id !== me.id && !u.banned && <ResetPasswordForm userId={u.id} t={ts} />}
             </li>
           ))}
         </ul>

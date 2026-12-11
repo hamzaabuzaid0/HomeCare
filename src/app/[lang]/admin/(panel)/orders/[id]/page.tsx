@@ -12,6 +12,7 @@ import { canCollectCash, needsRefund, nextSteps } from "@/lib/order-rules";
 import { formatPrice } from "@/lib/format";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { OrderActions, RefundButton } from "@/components/admin/order-actions";
+import { WhatsappButton } from "@/components/admin/message-buttons";
 import { Alert, Badge, Card, Skeleton } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Order" };
@@ -35,7 +36,12 @@ async function OrderDetail({ params }: { params: PageProps<"/[lang]/admin/orders
   const [, locale, t, { id }] = await Promise.all([requireAdmin({ order: ["view"] }), getLocale(), getDictionary(), params]);
   const order = await db.order.findUnique({
     where: { id },
-    include: { items: true, governorate: true, events: { orderBy: { createdAt: "asc" } } },
+    include: {
+      items: true,
+      governorate: true,
+      events: { orderBy: { createdAt: "asc" } },
+      messages: { orderBy: { createdAt: "desc" }, take: 20, select: { id: true, channel: true, event: true, status: true, error: true, createdAt: true } },
+    },
   });
   if (!order) notFound();
 
@@ -44,6 +50,9 @@ async function OrderDetail({ params }: { params: PageProps<"/[lang]/admin/orders
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" });
   const intlPhone = (p: string) => `20${p.replace(/^0/, "")}`;
   const name = (ar: string, en: string) => (locale === "ar" ? ar : en);
+  const tm = t.admin.messages;
+  // Which WhatsApp message fits the order's current status
+  const waEvent = ({ NEW: "placed", CONFIRMED: "placed", SHIPPED: "shipped", DELIVERED: "delivered", CANCELLED: "cancelled", RETURNED: null } as const)[order.status];
 
   return (
     <div className="flex flex-col gap-4">
@@ -109,6 +118,31 @@ async function OrderDetail({ params }: { params: PageProps<"/[lang]/admin/orders
                 <dd>{formatPrice(order.total, locale)}</dd>
               </div>
             </dl>
+          </Card>
+
+          <Card>
+            <h2 className="mb-1 font-bold">{tt.messagesTitle}</h2>
+            {waEvent && (
+              <div className="mb-3 flex flex-col gap-1">
+                <WhatsappButton orderId={order.id} event={waEvent} label={fill(tt.whatsappSend, { event: tm.event[waEvent] })} />
+                <p className="text-xs text-muted">{tt.whatsappHelp}</p>
+              </div>
+            )}
+            {order.messages.length === 0 ? (
+              <p className="text-sm text-muted">{tt.noMessages}</p>
+            ) : (
+              <ul className="flex flex-col gap-2 text-sm">
+                {order.messages.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center gap-2">
+                    <Badge value={{ QUEUED: "PENDING", SENT: "PAID", FAILED: "FAILED", SKIPPED: "CANCELLED" }[m.status]} label={tm.status[m.status]} />
+                    <span className="font-semibold">{tm.channel[m.channel]}</span>
+                    <span>· {tm.event[m.event as keyof typeof tm.event] ?? m.event}</span>
+                    <span className="text-muted">· {dateFormat.format(m.createdAt)}</span>
+                    {m.error && m.status !== "SENT" && <span className="w-full text-xs text-muted">{m.error}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
 
           <Card>

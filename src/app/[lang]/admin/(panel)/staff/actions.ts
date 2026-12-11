@@ -50,3 +50,22 @@ export async function setStaffAccess(userId: string, allow: boolean): Promise<St
   refresh();
   return { ok: true };
 }
+
+/**
+ * Forgotten password: the owner sets a new temporary one and hands it over in person.
+ * (No "reset link by email": a link in an inbox is a favourite phishing trick, and we can't
+ * email staff yet anyway.) Every device signed in with the old password is signed out.
+ */
+export async function setStaffPassword(userId: string, newPassword: string): Promise<StaffResult> {
+  const user = await requireAdminAction({ user: ["set-password"] });
+  if (typeof userId !== "string" || userId === user.id) return { ok: false, error: "invalid" };
+  if (typeof newPassword !== "string" || newPassword.length < 10 || newPassword.length > 128) return { ok: false, error: "invalid" };
+  const target = await db.user.findUnique({ where: { id: userId }, select: { email: true, role: true } });
+  if (!target || target.role !== "staff") return { ok: false, error: "invalid" };
+
+  const h = await headers();
+  await auth.api.setUserPassword({ body: { userId, newPassword }, headers: h });
+  await auth.api.revokeUserSessions({ body: { userId }, headers: h });
+  await audit(user, "staff.password", target.email); // never log the password itself
+  return { ok: true };
+}

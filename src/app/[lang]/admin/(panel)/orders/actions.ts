@@ -8,6 +8,7 @@ import { audit, requireAdminAction } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { collectCash, markRefunded, moveOrder, orderNumber } from "@/lib/orders";
 import { RESTOCKING } from "@/lib/order-rules";
+import { notifyOrder } from "@/lib/notify";
 
 export type ActionResult = { ok: true } | { ok: false; error: "conflict" | "reason" | "generic" };
 
@@ -40,6 +41,10 @@ export async function changeOrderStatus(input: z.input<typeof moveSchema>): Prom
 
   await audit(user, "order.status", await label(orderId), { from, to, ...(note ? { note } : {}) });
   if (restocks) updateTag("products"); // stock went up: the shop must show it
+  // Tell the customer (email now; WhatsApp is a button on the order page)
+  if (to === "SHIPPED" || to === "DELIVERED" || to === "CANCELLED") {
+    await notifyOrder(orderId, to === "SHIPPED" ? "shipped" : to === "DELIVERED" ? "delivered" : "cancelled", { note });
+  }
   refresh();
   return { ok: true };
 }
