@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 6 ✅ done · live demo at https://home-care-steel.vercel.app → Phase 7 (admin dashboard) next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 7 🟡 part 1 done (secure admin: login + 2FA, roles, orders, products, staff, audit log) · live demo at https://home-care-steel.vercel.app → Phase 7 part 2 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -177,7 +177,9 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - Stock decreases on purchase; prevents overselling
 - **You'll learn:** how online payments really work, webhooks/callbacks, why the server is the source of truth
 
-### Phase 7 — Admin dashboard · *~15–22 h*
+### Phase 7 — Admin dashboard · *~15–22 h* · split in two parts
+- **Part 1 ✅:** Better Auth login (no public sign-up), mandatory 2FA, owner/staff roles, rate limiting, orders (paginated list, search, workflow, cancel/return with restock, cash collected), products (price/stock/visibility with conflict protection), staff accounts (add / remove access), audit log
+- **Part 2:** add new products with photo upload, customers list, discount codes, sales dashboard
 - Protected admin area with roles and 2FA
 - Product, stock, order, customer and discount management
 - COD workflow: new → confirmed by phone → shipped → delivered → cash collected
@@ -287,3 +289,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-09 | 6 🟡 | Cart in the browser (max 5 per item, limited by stock), checkout with server-side validation (zod), Cash on Delivery orders saved in one transaction that lowers stock and blocks overselling, confirmation page HC-2026-000001. Paymob test-mode code written from their docs (intention, HMAC-verified return + webhook, restock on failure); not yet tested, needs the user's Paymob test keys. `npm run db:reset-demo` resets orders and stock. |
 | 2026-12-10 | 6 ✅ | Paymob test account connected (card integration). Tested: paid card order → PAID + stock down; declined/abandoned payment → auto-cancelled after 75 min + stock back (Paymob reports declines only via webhook, which needs a public address). Safety net for money arriving after cancellation. **Phase 6 complete** (webhook activates in Phase 11). |
 | 2026-12-11 | 11 (early) | Deployed early to **Vercel** (free Hobby plan, Frankfurt region) at https://home-care-steel.vercel.app, auto-deploys on every push to main. Database via Neon's pooled connection. Live tests: paid card order → PAID + stock down; declined card → cancelled by Paymob's **webhook** within a minute + stock back; fake payment messages rejected (HMAC). Still hidden from Google. |
+| 2026-12-11 | 7 🟡 | **Part 1 done.** Better Auth (scrypt passwords, httpOnly session cookie, public sign-up disabled), mandatory TOTP 2FA with backup codes, owner/staff roles checked on the server for every page and action, login rate limiting stored in the database (works on Vercel), admin in Arabic + English. Orders: paginated + indexed list, search by number/phone/name, workflow NEW→CONFIRMED→SHIPPED→DELIVERED, cancel/return with reason + restock, cash collected, two-admins-at-once protection. Products: owner edits price/stock/visibility, lost-update protection, shop updates instantly. Staff: add, remove access (signs out everywhere). Audit log of every change. Added the missing index for expiring unpaid orders. Tested end to end with temporary accounts (deleted afterwards). |

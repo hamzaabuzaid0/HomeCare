@@ -7,7 +7,9 @@
 //  3. No overselling: stock is lowered with "only if at least N are left", so two people can never
 //     buy the last item at the same time.
 import "server-only";
+import type { OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { canCollectCash, canMoveTo, RESTOCKING } from "@/lib/order-rules";
 import type { PaymentMethod } from "@/generated/prisma/client";
 
 export type OrderInput = {
@@ -108,10 +110,10 @@ export async function createOrder(input: OrderInput) {
 export async function cancelOrderAndRestock(orderId: string, note: string, paymentStatus?: "FAILED") {
   return db.$transaction(async (tx) => {
     const changed = await tx.order.updateMany({
-      where: { id: orderId, status: { not: "CANCELLED" } },
+      where: { id: orderId, status: { notIn: ["CANCELLED", "RETURNED"] } },
       data: { status: "CANCELLED", ...(paymentStatus ? { paymentStatus } : {}) },
     });
-    if (changed.count === 0) return false; // already cancelled: don't restock twice
+    if (changed.count === 0) return false; // already cancelled/returned: don't restock twice
     const items = await tx.orderItem.findMany({ where: { orderId } });
     for (const item of items) {
       await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
@@ -176,4 +178,42 @@ export async function expireUnpaidOnlineOrders(): Promise<number> {
     if (await cancelOrderAndRestock(id, `Online payment not completed within ${UNPAID_ONLINE_ORDER_MINUTES} minutes`, "FAILED")) cancelled++;
   }
   return cancelled;
+}
+
+/**
+ * An admin moves an order to its next status (confirm, ship, deliver, cancel, return).
+ * Safe against two admins clicking at the same moment: the update only happens if the order is
+ * STILL in the status the admin was looking at ("optimistic concurrency"). Otherwise → "conflict".
+ * Cancelled/returned orders put their items back in stock, all in one transaction.
+ */
+export async function moveOrder(orderId: string, from: OrderStatus, to: OrderStatus, actorName: string, note?: string) {
+  return db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId }, select: { status: true, paymentMethod: true, paymentStatus: true } });
+    if (!order || order.status !== from) return "conflict" as const;
+    if (!canMoveTo(order, to)) return "not-allowed" as const;
+
+    const changed = await tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to } });
+    if (changed.count === 0) return "conflict" as const;
+
+    if (RESTOCKING.includes(to)) {
+      const items = await tx.orderItem.findMany({ where: { orderId }, select: { productId: true, quantity: true } });
+      for (const item of items) {
+        await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+      }
+    }
+    await tx.orderEvent.create({ data: { orderId, status: to, note: note || null, actorName } });
+    return "ok" as const;
+  });
+}
+
+/** Cash on delivery: the courier handed over the money. */
+export async function collectCash(orderId: string, actorName: string) {
+  return db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId }, select: { status: true, paymentMethod: true, paymentStatus: true } });
+    if (!order || !canCollectCash(order)) return "conflict" as const;
+    const changed = await tx.order.updateMany({ where: { id: orderId, paymentStatus: "PENDING" }, data: { paymentStatus: "PAID", paidAt: new Date() } });
+    if (changed.count === 0) return "conflict" as const;
+    await tx.orderEvent.create({ data: { orderId, status: order.status, note: "Cash collected", actorName } });
+    return "ok" as const;
+  });
 }

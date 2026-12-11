@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { placeOrder, type CheckoutResult, type FieldName } from "@/app/[lang]/checkout/actions";
+import { placeOrder, type CheckoutResult, type FieldName } from "@/app/[lang]/(store)/checkout/actions";
 import { formatPrice, type Locale } from "@/lib/format";
 import { fill, type Dictionary } from "@/i18n";
 import { useCartLines, type CartProduct } from "@/components/cart-view";

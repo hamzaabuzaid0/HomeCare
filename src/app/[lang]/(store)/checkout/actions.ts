@@ -2,6 +2,7 @@
 // Server Action: a function the checkout form calls, but which runs ON THE SERVER.
 // Everything the browser sends is treated as untrusted and checked again here.
 
+import { EGYPT_MOBILE, normalizePhone } from "@/lib/phone";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { createOrder, cancelOrderAndRestock, expireUnpaidOnlineOrders, OrderError } from "@/lib/orders";
@@ -11,11 +12,6 @@ import { siteUrl } from "@/lib/site";
 import { MAX_PER_ITEM } from "@/lib/cart-rules";
 
 /** Accept phone numbers the way people actually type them: Arabic digits, spaces, +20… */
-function normalizePhone(raw: string) {
-  const western = raw.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
-  return western.replace(/[\s\-()]/g, "").replace(/^(\+20|0020)/, "0");
-}
-
 const schema = z.object({
   locale: z.enum(["ar", "en"]),
   items: z
@@ -23,7 +19,7 @@ const schema = z.object({
     .min(1)
     .max(20),
   name: z.string().trim().min(3, "name").max(80, "name"),
-  phone: z.string().transform(normalizePhone).pipe(z.string().regex(/^01[0125]\d{8}$/, "phone")),
+  phone: z.string().transform(normalizePhone).pipe(z.string().regex(EGYPT_MOBILE, "phone")),
   email: z.union([z.literal(""), z.email("email").max(120)]).optional(),
   governorateCode: z.string().min(2, "governorate").max(5, "governorate"),
   area: z.string().trim().min(2, "area").max(80, "area"),

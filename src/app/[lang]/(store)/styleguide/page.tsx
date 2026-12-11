@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import catalog from "../../../../products/catalog.json";
+import catalog from "../../../../../products/catalog.json";
 import { Logo } from "@/components/logo";
 import { ProductCard } from "@/components/product-card";
 import { TrustStrip } from "@/components/trust-strip";
