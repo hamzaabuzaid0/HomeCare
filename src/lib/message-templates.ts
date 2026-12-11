@@ -98,15 +98,15 @@ export function customerEmail(o: OrderForMessage, event: CustomerEvent) {
     `<tr><td style="padding:4px 0;${bold ? "font-weight:bold;font-size:16px" : ""}">${label}</td><td style="padding:4px 0;text-align:${o.locale === "ar" ? "left" : "right"};${bold ? "font-weight:bold;font-size:16px" : ""}">${value}</td></tr>`;
 
   const subject = fill(t.subject[event], { number: o.number });
-  const html = `<!doctype html><html lang="${o.locale}" dir="${dir}"><body style="margin:0;background:#faf8f5;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+  const html = `<!doctype html><html lang="${o.locale}" dir="${dir}"><body style="margin:0;background:#fbf6ef;font-family:Arial,Helvetica,sans-serif;color:#3b3128">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:24px;text-align:${align}" dir="${dir}">
-<tr><td style="font-size:20px;font-weight:bold;color:#0f6b63;padding-bottom:16px">HomeCare</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;padding:24px;text-align:${align}" dir="${dir}">
+<tr><td style="font-size:20px;font-weight:bold;color:#46704f;padding-bottom:16px">HomeCare</td></tr>
 <tr><td style="padding-bottom:8px">${esc(fill(t.hello, { name: o.customerName }))}</td></tr>
 <tr><td style="padding-bottom:8px">${esc(fill(t.intro[event], { phone: maskPhone(o.customerPhone) }))}</td></tr>
-${event === "cancelled" && o.note ? `<tr><td style="padding-bottom:8px;color:#6b7280">${esc(fill(t.reason, { note: o.note }))}</td></tr>` : ""}
+${event === "cancelled" && o.note ? `<tr><td style="padding-bottom:8px;color:#6f6155">${esc(fill(t.reason, { note: o.note }))}</td></tr>` : ""}
 <tr><td style="padding:12px 0;font-size:18px;font-weight:bold" dir="ltr">${esc(o.number)}</td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin:8px 0">
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #eadfce;border-bottom:1px solid #eadfce;margin:8px 0">
 ${o.items.map((i) => row(`${esc(i.name)} × ${i.quantity}`, money(i.lineTotal))).join("")}
 </table></td></tr>
 <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -115,9 +115,9 @@ ${o.discountAmount > 0 ? row(esc(fill(t.discount, { code: o.discountCode ?? "" }
 ${row(t.delivery, money(o.deliveryFee))}
 ${row(t.total, money(o.total), true)}
 </table></td></tr>
-<tr><td style="padding-top:12px;color:#6b7280;font-size:14px">${t.payment[o.paymentMethod]} · ${t.deliverTo}: ${esc(`${o.area}, ${o.governorate}`)}</td></tr>
-<tr><td style="padding:20px 0"><a href="${esc(o.link)}" style="display:inline-block;background:#0f6b63;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${t.view}</a></td></tr>
-<tr><td style="color:#9ca3af;font-size:12px">${t.footer}</td></tr>
+<tr><td style="padding-top:12px;color:#6f6155;font-size:14px">${t.payment[o.paymentMethod]} · ${t.deliverTo}: ${esc(`${o.area}, ${o.governorate}`)}</td></tr>
+<tr><td style="padding:20px 0"><a href="${esc(o.link)}" style="display:inline-block;background:#46704f;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold">${t.view}</a></td></tr>
+<tr><td style="color:#8f8173;font-size:12px">${t.footer}</td></tr>
 </table></td></tr></table></body></html>`;
   return { subject, html };
 }

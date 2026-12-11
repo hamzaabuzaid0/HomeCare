@@ -21,13 +21,13 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col gap-10">
       {/* Hero */}
-      <section className="flex flex-col gap-4 rounded-card bg-primary-50 px-6 py-10 text-center sm:py-14">
+      <section className="flex flex-col gap-4 rounded-card bg-accent-100 px-6 py-10 text-center sm:py-14">
         <h1 className="text-3xl font-bold leading-tight text-primary-900 sm:text-4xl">{t.home.heroTitle}</h1>
         <p className="mx-auto max-w-xl text-muted">{t.home.heroText}</p>
         <div>
           <Link
             href="#products"
-            className="inline-flex min-h-12 items-center rounded-control bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800"
+            className="inline-flex min-h-12 items-center rounded-full bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800"
           >
             {t.home.heroCta}
           </Link>

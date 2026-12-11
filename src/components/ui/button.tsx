@@ -33,7 +33,7 @@ export function Button({
     <button
       type={type}
       className={[
-        "inline-flex items-center justify-center gap-2 rounded-control font-semibold",
+        "inline-flex items-center justify-center gap-2 rounded-full font-semibold",
         "transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         sizes[size],

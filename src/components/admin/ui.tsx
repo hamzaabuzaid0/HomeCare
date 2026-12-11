@@ -21,9 +21,9 @@ export function Alert({ tone = "danger", children }: { tone?: "danger" | "succes
 export const inputClass =
   "min-h-11 w-full rounded-control border border-line bg-surface px-3 text-base focus:border-primary-500 focus:outline-none";
 export const buttonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-control bg-primary-700 px-4 font-semibold text-white hover:bg-primary-800 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-primary-700 px-4 font-semibold text-white hover:bg-primary-800 disabled:opacity-60";
 export const secondaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-surface px-4 font-semibold text-ink hover:bg-primary-50 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-4 font-semibold text-ink hover:bg-primary-50 disabled:opacity-60";
 
 /** Grey pulsing placeholder while a section loads (a "skeleton"). */
 export function Skeleton({ className = "" }: { className?: string }) {

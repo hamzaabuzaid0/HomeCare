@@ -10,41 +10,43 @@
   All text/background pairs used in components were checked for WCAG AA contrast (≥ 4.5:1).
 */
 @theme {
-  /* Brand: deep teal = calm, clean, health */
-  --color-primary-50: #eef7f6;
-  --color-primary-100: #d5edea;
-  --color-primary-200: #a9d9d3;
-  --color-primary-500: #2a9d8f;
-  --color-primary-600: #13857a;
-  --color-primary-700: #0f6b63; /* main buttons, links */
-  --color-primary-800: #0b544e; /* hover */
-  --color-primary-900: #083f3b;
+  /* Style: "Soft and warm" (chosen 2026-12-11). Gentle and caring, made for a mother & baby / family-care shop. */
 
-  /* Accent: warm coral = care, warmth (badges, highlights; never for long text) */
-  --color-accent-100: #fde8e2;
-  --color-accent-500: #e9785f;
-  --color-accent-700: #a8432d;
+  /* Brand: sage green = calm, natural, safe */
+  --color-primary-50: #f1f6f0;
+  --color-primary-100: #e3ede3;
+  --color-primary-200: #c5d9c8;
+  --color-primary-500: #6f9a7a; /* focus ring, decorations */
+  --color-primary-600: #5a8466;
+  --color-primary-700: #46704f; /* main buttons, links (white text on it: 5.7:1) */
+  --color-primary-800: #3a5d42; /* hover */
+  --color-primary-900: #2c4733;
 
-  /* Neutrals */
-  --color-canvas: #faf8f5;   /* page background, warm off-white */
+  /* Accent: soft blush / terracotta = warmth, care (badges, highlights; never for long text) */
+  --color-accent-100: #f7e4dd;
+  --color-accent-500: #d9897a;
+  --color-accent-700: #a24f3f;
+
+  /* Neutrals: warm cream and brown instead of cold greys */
+  --color-canvas: #fbf6ef;   /* page background, cream */
   --color-surface: #ffffff;  /* cards, inputs */
-  --color-line: #e6e1da;     /* borders, dividers */
-  --color-ink: #1c2b2a;      /* main text */
-  --color-muted: #5b6866;    /* secondary text */
+  --color-line: #eadfce;     /* borders, dividers */
+  --color-ink: #3b3128;      /* main text, warm dark brown */
+  --color-muted: #6f6155;    /* secondary text (5.5:1 on cream) */
 
   /* Status */
-  --color-success: #1e7f4f;
+  --color-success: #2f6b3c;
   --color-danger: #b42318;
-  --color-warning-bg: #fff6e0;
+  --color-warning-bg: #fff4dc;
   --color-warning-ink: #7a5200;
 
-  /* Typography: one family for Arabic + English (loaded in layout.tsx) */
-  --font-sans: var(--font-plex-arabic), Tahoma, Arial, sans-serif;
+  /* Typography: Tajawal, one friendly family for Arabic + English (loaded in layout.tsx) */
+  --font-sans: var(--font-tajawal), Tahoma, Arial, sans-serif;
 
-  /* Shape */
-  --radius-card: 1rem;
-  --radius-control: 0.75rem;
-  --shadow-card: 0 1px 2px rgb(28 43 42 / 0.06), 0 4px 16px rgb(28 43 42 / 0.06);
+  /* Shape: rounder and softer */
+  --radius-card: 1.5rem;
+  --radius-control: 1rem;
+  --shadow-card: 0 1px 2px rgb(59 49 40 / 0.05), 0 6px 20px rgb(59 49 40 / 0.06);
 }
 
 :root {

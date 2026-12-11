@@ -13,7 +13,7 @@ export default async function NotFound() {
         <p className="text-muted">{t.notFound.text}</p>
         <Link
           href={`/${locale}`}
-          className="inline-flex min-h-12 items-center rounded-control bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800"
+          className="inline-flex min-h-12 items-center rounded-full bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800"
         >
           {t.notFound.back}
         </Link>

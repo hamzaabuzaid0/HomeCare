@@ -2,17 +2,17 @@
 // The folder name [lang] means this part of the address is a variable: /ar/... or /en/...
 // The store's header/footer live in (store)/layout.tsx; the admin has its own frame in admin/layout.tsx.
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Tajawal } from "next/font/google";
 import { lang } from "next/root-params";
 import { dictionaries, direction, isLocale, locales } from "@/i18n";
 import { allowIndexing, siteUrl } from "@/lib/site";
 import "../globals.css";
 
 // One font family for Arabic AND English, self-hosted by Next.js (no request to Google from the visitor's browser).
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "700", "800"],
   display: "swap",
 });
 
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const safeLocale = isLocale(locale) ? locale : "ar";
 
   return (
-    <html lang={safeLocale} dir={direction(safeLocale)} className={`${plexArabic.variable} h-full antialiased`}>
+    <html lang={safeLocale} dir={direction(safeLocale)} className={`${tajawal.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

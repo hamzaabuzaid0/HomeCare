@@ -29,7 +29,7 @@ export function CartView({ products, locale, t }: { products: CartProduct[]; loc
       <div className="flex flex-col items-center gap-4 py-12 text-center">
         <span className="text-5xl" aria-hidden="true">🛒</span>
         <p className="text-lg">{t.empty}</p>
-        <Link href={`/${locale}`} className="inline-flex min-h-12 items-center rounded-control bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800">
+        <Link href={`/${locale}`} className="inline-flex min-h-12 items-center rounded-full bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800">
           {t.continue}
         </Link>
       </div>
@@ -85,7 +85,7 @@ export function CartView({ products, locale, t }: { products: CartProduct[]; loc
         {problems ? (
           <span className="inline-flex min-h-12 items-center justify-center rounded-control bg-line px-6 font-semibold text-muted">{t.checkout}</span>
         ) : (
-          <Link href={`/${locale}/checkout`} className="inline-flex min-h-12 items-center justify-center rounded-control bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800">
+          <Link href={`/${locale}/checkout`} className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary-700 px-6 font-semibold text-white hover:bg-primary-800">
             {t.checkout}
           </Link>
         )}
