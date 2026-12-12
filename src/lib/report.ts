@@ -14,6 +14,7 @@ const sentry = () =>
       dsn: DSN,
       environment: process.env.VERCEL_ENV || "development",
       release: process.env.VERCEL_GIT_COMMIT_SHA, // which version of the store had the problem
+      dataCollection: { userInfo: false }, // don't store the visitor's internet address
       defaultIntegrations: false, // only what we hand over ourselves, no automatic collecting
       beforeSend: scrub,
     });

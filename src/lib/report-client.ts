@@ -16,6 +16,7 @@ const sentry = () =>
       tunnel: "/api/problem",
       environment: process.env.NEXT_PUBLIC_VERCEL_ENV || "development",
       release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
+      dataCollection: { userInfo: false }, // don't store the visitor's internet address
       defaultIntegrations: false,
       beforeSend: (event) => scrub({ ...event, request: { url: location.href, headers: { "User-Agent": navigator.userAgent } } }),
     });

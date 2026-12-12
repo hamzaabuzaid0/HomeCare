@@ -11,7 +11,10 @@ const reports = async () =>
   });
 const oneReport = async (about: RegExp) => {
   await expect.poll(async () => (await reports()).filter((r) => about.test(r.raw)).length, { timeout: 10_000 }).toBeGreaterThan(0);
-  return (await reports()).find((r) => about.test(r.raw))!;
+  const found = (await reports()).find((r) => about.test(r.raw))!;
+  // Checked on the report as it leaves: Sentry's library changes it once more after our own filter
+  expect(found.raw, "Sentry is told not to store the visitor's internet address").toContain('"infer_ip":"never"');
+  return found;
 };
 
 for (const locale of LOCALES) {

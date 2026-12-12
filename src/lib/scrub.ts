@@ -57,7 +57,7 @@ export function scrub<T extends Report>(event: T): T {
   const browser = e.request?.headers?.["User-Agent"];
   if (e.request?.url) keep.request = { url: scrubUrl(e.request.url), ...(browser ? { headers: { "User-Agent": browser.slice(0, 300) } } : {}) };
   if (e.tags) keep.tags = Object.fromEntries(Object.entries(e.tags).map(([k, v]) => [k, scrubText(String(v))]));
-  // "never": Sentry must not work out the visitor's internet address and store it
+  // "never": Sentry must not work out the visitor's internet address and store it (the browser also needs dataCollection, see report-client.ts)
   keep.sdk = { settings: { infer_ip: "never" } };
   return keep as T;
 }
