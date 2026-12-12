@@ -20,8 +20,10 @@ export type LimitName = keyof typeof LIMITS;
 
 /** Scramble the phone/IP with a secret, so this table reveals nobody if it ever leaks. */
 function keyFor(name: LimitName, who: string) {
-  const secret = process.env.BETTER_AUTH_SECRET;
-  if (!secret) throw new Error("BETTER_AUTH_SECRET is missing");
+  // Any long secret works here. Vercel's practice copies (previews) have no login secret on purpose,
+  // so they fall back to the database address, which is secret too and always present.
+  const secret = process.env.BETTER_AUTH_SECRET || process.env.DATABASE_URL;
+  if (!secret) throw new Error("No secret available for usage limits");
   return `${name}:${createHmac("sha256", secret).update(`limit:${name}:${who}`).digest("hex")}`;
 }
 
