@@ -12,6 +12,7 @@ Something is wrong with the store. Start here, stay calm, one step at a time. Yo
 | The site is down and we changed nothing | B |
 | Orders or products are gone or wrong | C (less than 6 hours ago) or D |
 | A password or key leaked | E |
+| An email from Sentry | F |
 
 ---
 
@@ -26,7 +27,7 @@ The free plan can only go back **one** version. This changes the site, not the o
 
 1. Is it one of our suppliers? [Vercel status](https://www.vercel-status.com) · [Neon status](https://neonstatus.com) (database) · [Paymob](https://paymob.com) (card payments only).
 2. If one of them has a problem, wait. Nothing on our side will help.
-3. If all are fine: Vercel → home-care → **Logs**. They are kept for only 1 hour, so copy what you see.
+3. If all are fine: look in [Sentry → Issues](https://homecare-ah.sentry.io/issues/) for the reason, and in Vercel → home-care → **Logs**. They are kept for only 1 hour, so copy what you see.
 
 ## C. Undo a mistake in the database from the last 6 hours
 
@@ -78,3 +79,14 @@ Make a new one first, put it in Vercel (as **Secret**) and in `.env.local`, rede
 | Telegram | @BotFather → `/revoke` |
 | `BETTER_AUTH_SECRET` | Any long random text. Everyone is signed out, and 2FA has to be set up again |
 | Backup key file | Ask for help: older backups still need the old key |
+
+## F. An email from Sentry
+
+Sentry is our alarm. It sends two kinds of email:
+
+- **"Downtime detected"**: the home page of the live store failed 3 checks in a row (one every 5 minutes, so about 15 minutes). Open the store on your phone with Wi-Fi off. Does it open? Then it has probably recovered already. If not: B, or A if we just updated.
+- **An error** (for example `TypeError: …`): something broke for someone. Open the report from the email and look at two lines: **environment** (`production` = the live store, `preview` = only the trial version) and **route** or **url** (which page). Then try that page yourself.
+
+One strange error from the live store is often a robot or an old browser. Hurry when the number of **Events** keeps growing, or when the page is the checkout.
+
+Reports never contain a customer's name, phone, email, address or order link. Fixed it? Click **Resolve**: if it ever comes back, you get a new email.
