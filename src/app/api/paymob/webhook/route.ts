@@ -27,6 +27,8 @@ export async function POST(request: NextRequest) {
     success: pick(obj, "success") === true,
     pending: pick(obj, "pending") === true,
     transactionId: String(pick(obj, "id") ?? ""),
+    amount: Number(pick(obj, "amount_cents")),
+    currency: String(pick(obj, "currency") ?? ""),
   });
   // Paid: confirmation email + owner alert (the return page may report the same payment: deduplicated)
   if (order?.paymentStatus === "PAID") await notifyOrder(order.id, "paid", { alertOwner: true });

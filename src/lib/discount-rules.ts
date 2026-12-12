@@ -12,7 +12,7 @@ export type DiscountLike = {
   isActive: boolean;
 };
 
-export type DiscountProblem = "notFound" | "notStarted" | "expired" | "usedUp" | "minSubtotal";
+export type DiscountProblem = "notFound" | "notStarted" | "expired" | "usedUp" | "minSubtotal" | "tooMany";
 
 /** "  ramadan 10 " → "RAMADAN10". Customers type codes in every possible way. */
 export function normalizeCode(raw: string) {

@@ -1,9 +1,42 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+const PHOTOS = "https://*.public.blob.vercel-storage.com";
+
+// Content Security Policy: a list we hand to the browser saying what this site is allowed to load.
+// Anything not on the list is blocked, even if an attacker manages to sneak it into a page.
+const csp = [
+  "default-src 'self'", // everything not mentioned below: only from our own address
+  // 'unsafe-inline': Next.js puts small scripts inside its pre-built pages. The strict alternative
+  // (a secret number per visit) would force every page to be rebuilt per visitor: slower for everyone.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${PHOTOS}`,
+  "font-src 'self'",
+  "connect-src 'self'", // page scripts may only talk to our own server: stolen data has nowhere to go
+  "object-src 'none'", // no Flash-style plugins
+  "base-uri 'self'",
+  "form-action 'self'", // forms can't be redirected to another site
+  "frame-ancestors 'none'", // nobody may show our site inside a frame ("clickjacking")
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "DENY" }, // the same frame rule, for old browsers
+  { key: "X-Content-Type-Options", value: "nosniff" }, // never guess a file's type (a "photo" can't run as a script)
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, // other sites don't see which page you came from
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }, // we use none of these
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false, // don't advertise what we're built with
+  async headers() {
+    return [{ source: "/(.*)", headers: securityHeaders }];
+  },
   // Product photos uploaded in the admin live in Vercel Blob; only that address may be shown/optimised
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/products/**" }],

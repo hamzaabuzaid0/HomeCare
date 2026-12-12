@@ -22,6 +22,8 @@ export async function GET(request: NextRequest) {
     success: q.get("success") === "true",
     pending: q.get("pending") === "true",
     transactionId: q.get("id") ?? "",
+    amount: Number(q.get("amount_cents")),
+    currency: q.get("currency") ?? "",
   });
   if (!order) return new NextResponse("Order not found", { status: 404 });
   if (order.paymentStatus === "PAID") await notifyOrder(order.id, "paid", { alertOwner: true });

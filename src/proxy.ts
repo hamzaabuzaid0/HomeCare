@@ -27,6 +27,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip the API (Paymob callbacks), Next.js internals, images, and files with an extension (favicon.ico, robots.txt, sitemap.xml…)
-  matcher: ["/((?!api|_next|images|.*\\.[\\w]+$).*)"],
+  // Skip the API (Paymob callbacks), Next.js internals, images, files with an extension (favicon.ico, robots.txt, sitemap.xml…)
+  // and the address BotID (bot protection) uses on our site, which starts with 149e9513
+  matcher: ["/((?!api|_next|images|149e9513-|.*\\.[\\w]+$).*)"],
 };

@@ -349,3 +349,14 @@ model RateLimit {
   @@unique([key])
   @@map("rateLimit")
 }
+
+// ───────────── Usage limits (Phase 9) ─────────────
+// Counts how often someone did something lately ("orders from this phone in the last hour").
+// `key` holds a scrambled fingerprint (HMAC), never the phone number or internet address itself.
+model UsageLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime // when this counter starts again from zero
+
+  @@index([resetAt]) // cleaning up old counters
+}

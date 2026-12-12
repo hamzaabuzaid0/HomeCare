@@ -4,12 +4,15 @@
 
 import { EGYPT_MOBILE, normalizePhone } from "@/lib/phone";
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { createOrder, cancelOrderAndRestock, expireUnpaidOnlineOrders, OrderError } from "@/lib/orders";
 import { createIntention, paymobConfigured } from "@/lib/paymob";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
 import { notifyOrder } from "@/lib/notify";
+import { cleanUpLimits, giveBackLimit, takeLimit, visitorIp } from "@/lib/limits";
+import { looksLikeBot } from "@/lib/bot-check";
 import { MAX_PER_ITEM } from "@/lib/cart-rules";
 import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
 
@@ -38,7 +41,7 @@ export type CheckoutResult =
   | {
       ok: false;
       fields?: FieldName[];
-      error?: "empty" | "unavailable" | "stock" | "discount" | "payment" | "generic";
+      error?: "empty" | "unavailable" | "stock" | "discount" | "payment" | "generic" | "tooMany" | "bot";
       details?: { name?: string; count?: number; problem?: DiscountProblem; min?: number };
     };
 
@@ -57,10 +60,16 @@ export async function previewDiscount(raw: z.input<typeof previewSchema>): Promi
   const parsed = previewSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, problem: "notFound" };
   const code = normalizeCode(parsed.data.code);
+
+  // Guessing protection. Count first, then give it back if the code exists: only WRONG codes use it up.
+  const ip = await visitorIp();
+  if (!(await takeLimit("wrongCode", ip))) return { ok: false, problem: "tooMany" };
+
   const [d, products] = await Promise.all([
     db.discount.findUnique({ where: { code } }),
     db.product.findMany({ where: { slug: { in: parsed.data.items.map((i) => i.slug) }, isActive: true }, select: { slug: true, price: true } }),
   ]);
+  if (d?.isActive) await giveBackLimit("wrongCode", ip);
   const subtotal = parsed.data.items.reduce((sum, i) => sum + (products.find((p) => p.slug === i.slug)?.price ?? 0) * i.quantity, 0);
   const problem = discountProblem(d, subtotal);
   if (problem || !d) return { ok: false, problem: problem ?? "notFound", min: d?.minSubtotal };
@@ -79,6 +88,14 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
   const input = parsed.data;
   if (input.paymentMethod === "ONLINE" && !paymobConfigured()) return { ok: false, error: "payment" };
 
+  // Is this a script? Then stop here, before touching stock or sending any message.
+  if (await looksLikeBot()) return { ok: false, error: "bot" };
+
+  // Too many orders lately, from this internet address or this phone number?
+  const ip = await visitorIp();
+  if (!(await takeLimit("orderIp", ip)) || !(await takeLimit("orderPhone", input.phone))) return { ok: false, error: "tooMany" };
+  after(cleanUpLimits);
+
   // Housekeeping first: free stock held by abandoned online payments, so it can be sold again
   if ((await expireUnpaidOnlineOrders()) > 0) updateTag("products");
 
@@ -86,6 +103,9 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
   try {
     order = await createOrder(input);
   } catch (e) {
+    // No order was made (e.g. out of stock): don't use up the customer's phone limit. The internet
+    // address limit stays counted, or this form could be used to guess discount codes without end.
+    await giveBackLimit("orderPhone", input.phone);
     if (e instanceof OrderError) {
       if (e.code === "governorate") return { ok: false, fields: ["governorate"] };
       return { ok: false, error: e.code, details: e.details };

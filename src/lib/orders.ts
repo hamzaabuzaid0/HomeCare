@@ -155,21 +155,39 @@ export async function cancelOrderAndRestock(orderId: string, note: string, payme
   });
 }
 
+/** Write a payment problem in the order's history, once per Paymob transaction: the same signed
+ *  message can arrive many times (Paymob retries, and a customer can reload the return page). */
+async function notePaymentOnce(order: { id: string; status: OrderStatus }, transactionId: string, note: string) {
+  await db.$transaction(async (tx) => {
+    const first = await tx.order.updateMany({
+      where: { id: order.id, OR: [{ paymobTransaction: null }, { paymobTransaction: { not: transactionId } }] },
+      data: { paymobTransaction: transactionId },
+    });
+    if (first.count > 0) await tx.orderEvent.create({ data: { orderId: order.id, status: order.status, note } });
+  });
+}
+
 /**
  * Record Paymob's verified result. Called from BOTH the customer's return and the webhook,
  * so it must be idempotent: only a PENDING payment can change.
  */
-export async function applyPaymentResult(r: { paymobOrderId: number; success: boolean; pending: boolean; transactionId: string }) {
+export async function applyPaymentResult(r: { paymobOrderId: number; success: boolean; pending: boolean; transactionId: string; amount: number; currency: string }) {
   const order = await db.order.findUnique({ where: { paymobOrderId: r.paymobOrderId } });
   if (!order) return null;
+
+  // Second safety check, after the signature: was it the RIGHT amount? A real payment for 1 EGP must
+  // never mark a 1,000 EGP order as paid. We don't guess what happened: a person has to look.
+  if (r.success && !r.pending && (r.amount !== order.total || r.currency !== "EGP")) {
+    console.error(`Payment for order ${order.id} doesn't match: got ${r.amount} ${r.currency}, expected ${order.total} EGP`);
+    await notePaymentOnce(order, r.transactionId, `WRONG AMOUNT PAID: got ${r.amount / 100} ${r.currency}, expected ${order.total / 100} EGP. Check Paymob transaction ${r.transactionId}`);
+    return order;
+  }
 
   // Rare but important: money arrived for an order we already cancelled (e.g. it expired a moment before).
   // Never ignore money silently: record it loudly so the admin can refund it.
   if (r.success && !r.pending && order.paymentStatus === "FAILED") {
     console.error(`Payment received for cancelled order ${order.id}: needs a refund`);
-    await db.orderEvent.create({
-      data: { orderId: order.id, status: order.status, note: `PAID AFTER CANCELLATION: refund needed (Paymob transaction ${r.transactionId})` },
-    });
+    await notePaymentOnce(order, r.transactionId, `PAID AFTER CANCELLATION: refund needed (Paymob transaction ${r.transactionId})`);
     return order;
   }
   if (order.paymentStatus !== "PENDING" || r.pending) return order;

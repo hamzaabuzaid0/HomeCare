@@ -145,6 +145,7 @@ export const en = {
       expired: "This code has expired.",
       usedUp: "This code has been used up.",
       minSubtotal: "Add products worth at least {min} to use this code.",
+      tooMany: "Too many wrong codes. Please wait 10 minutes and try again.",
     },
     errors: {
       name: "Please enter your full name",
@@ -158,6 +159,8 @@ export const en = {
       soldOut: "Sorry, “{name}” just sold out. Please remove it from your cart.",
       cartProblem: "Some products in your cart are sold out or have fewer pieces left. Please update your cart first.",
       unavailable: "Sorry, one of the products is no longer available. Please update your cart.",
+      tooMany: "You've placed several orders in a short time. Please wait an hour or contact us on WhatsApp.",
+      bot: "We couldn't confirm this order came from a real browser. If you use an ad blocker, turn it off for this site, refresh the page and try again.",
       payment: "We couldn't start the online payment. Please try again or choose cash on delivery.",
       generic: "Something went wrong. Please try again.",
     },
