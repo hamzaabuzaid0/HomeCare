@@ -4,7 +4,7 @@
 
 ## 1. Why automatic tests?
 
-Every change can break something far away from it. Checking the whole store by hand (2 languages, phone and computer, every admin button) takes hours, so in real life nobody does it. A robot does it in about 10 minutes and never gets bored.
+Every change can break something far away from it. Checking the whole store by hand (2 languages, phone and computer, every admin button) takes hours, so in real life nobody does it. A robot does it in about 7 minutes and never gets bored.
 
 We have two kinds:
 
