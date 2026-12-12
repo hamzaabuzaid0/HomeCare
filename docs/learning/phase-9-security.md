@@ -55,6 +55,15 @@ It offered to "fix" the warnings by going **back** to old versions of Prisma and
 
 ---
 
+### Hidden keys and package alerts
+
+- **Vercel has two kinds of settings.** A **Config** value can be read again later; a **Secret** can only be replaced. Keys and passwords should always be Secret, so someone who gets into the Vercel account still can't copy them.
+- **Dependabot** (GitHub) compares the packages we use with a public list of known holes and warns us. It only warns: we still choose when to update.
+
+### An honest sign-in message
+
+After the password you have 10 minutes to type the 6-digit code. When that time ran out, the page used to say "wrong code", which sends people looking for the wrong problem. Now it says the sign-in ran out of time and goes back to the password step.
+
 ## 3. Attacks we tried, and the results
 
 | Attack | Result |

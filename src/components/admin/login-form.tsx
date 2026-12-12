@@ -9,6 +9,10 @@ import { Alert, buttonClass, inputClass } from "@/components/admin/ui";
 type Labels = Dictionary["admin"]["login"];
 type ErrorLike = { status?: number; code?: string } | null | undefined;
 
+// After the password there are 10 minutes (and 5 tries) to enter the code. Then Better Auth answers with
+// one of these, which is NOT the same as "wrong code".
+const EXPIRED = ["INVALID_TWO_FACTOR_COOKIE", "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE"];
+
 function messageFor(error: ErrorLike, t: Labels, fallback: string) {
   if (!error) return null;
   if (error.status === 429) return t.errors.tooMany;
@@ -49,6 +53,12 @@ export function LoginForm({ locale, t }: { locale: Locale; t: Labels }) {
       ? await authClient.twoFactor.verifyBackupCode({ code })
       : await authClient.twoFactor.verifyTotp({ code });
     setBusy(false);
+    if (error && EXPIRED.includes(error.code ?? "")) {
+      // The code may have been right: the sign-in itself ran out. Start again from the password.
+      setStep("password");
+      setUseBackup(false);
+      return setError(t.errors.expired);
+    }
     if (error) return setError(messageFor(error, t, t.errors.code));
     goToDashboard(home);
   }

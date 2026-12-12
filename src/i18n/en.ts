@@ -218,6 +218,7 @@ export const en = {
       errors: {
         invalid: "Wrong email or password.",
         code: "That code isn't correct. Try the newest one from the app.",
+        expired: "This sign-in ran out of time or tries. Please enter your email and password again.",
         tooMany: "Too many attempts. Wait a minute, then try again.",
         banned: "This account no longer has access.",
         generic: "Something went wrong. Please try again.",

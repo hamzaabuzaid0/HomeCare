@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 8 ✅ done (order emails in Arabic/English, Telegram new-order alerts, WhatsApp click-to-send, message outbox with retry) · live demo at https://home-care-steel.vercel.app → Phase 9 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 9 ✅ done (order and login limits, bot check, security headers, payment amount check, hidden keys, package alerts) · live demo at https://home-care-steel.vercel.app → Phase 10 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -196,7 +196,7 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - Go through section 4 item by item and prove each protection works
 - Security headers, rate limits, bot protection, dependency audit
 - Run a security review; fix findings
-- 🟡 Built and tested on the laptop (see `docs/learning/phase-9-security.md`). Still to do: check the bot protection on Vercel, hide the Resend and Telegram keys there, turn on GitHub security alerts
+- ✅ Done and live (see `docs/learning/phase-9-security.md`)
 - **You'll learn:** how attackers think, and how to defend
 
 ### Phase 10 — Quality: testing, speed, SEO, accessibility · *~12–18 h*
@@ -294,3 +294,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-11 | 7 ✅ | **Part 2 done.** Discount codes (% or EGP off, minimum order, start/end dates in Cairo time, usage limit counted inside the order transaction so a one-use code can't be used twice at the same moment; given back on cancel/return). Customers list grouped by mobile number (one GROUP BY query, paginated). Sales dashboard (today/7/30 days, daily chart, best sellers, needs attention: orders to confirm, low stock, refunds) + "mark as refunded". New products with photos: shrunk to WebP in the browser, checked by their first bytes on the server, stored in Vercel Blob (public, Frankfurt), start hidden. Staff can see codes and customers but not sales. Tested end to end, test data deleted. |
 | 2026-12-11 | 8 ✅ | Every message is saved first in a **Message outbox** table, then sent in the background (`after()`); a unique key per order+event+channel stops duplicates, failed sends keep the error and can be retried from the new admin **Messages** page (with a safe sandboxed email preview). Emails via **Resend** in the customer's language (placed, paid, shipped, delivered, cancelled with reason). Owner gets a **Telegram** alert for every new order (COD at once, card when paid). **WhatsApp** click-to-send on each order (message built on the server, logged with who sent it). Owner can **set a new password** for staff (signs them out everywhere; password never logged). Tested end to end with Resend's test inbox and a real Telegram bot; test data deleted. |
 | 2026-12-12 | 9 🟡 | Security audit, then fixes: order limits (5/hour per phone, 20/hour per address) and wrong-code limits counted in the database, Vercel BotID at checkout, security headers (CSP with pages still pre-built), login library reduced to the addresses we use, paid amount checked against the order, package warnings 7 → 0 through overrides. All attacks in the notes were tried and blocked. |
+| 2026-12-12 | 9 ✅ | Live on Vercel: the bot check refuses a robot order and lets normal ones through. Resend and Telegram keys saved again as **Secret** (nobody can read them back), then tested with one live order: email and alert both sent, test order deleted. **GitHub Dependabot alerts** on, 0 open. Admin sign-in now says when it ran out of time instead of "wrong code". |
