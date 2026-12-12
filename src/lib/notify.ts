@@ -104,9 +104,10 @@ async function queueAndSend(orderId: string, event: CustomerEvent, opts: { note?
 
 /** Try to send one queued (or failed) message, and record what happened. */
 export async function deliver(messageId: string) {
-  // Claim it: only one sender may work on a message at a time (another "only if" update)
+  // Claim it: only one sender may work on a message at a time (another "only if" update).
+  // QUEUED counts only before the first try: later it means "someone is sending this right now".
   const claimed = await db.message.updateMany({
-    where: { id: messageId, status: { in: ["QUEUED", "FAILED"] } },
+    where: { id: messageId, OR: [{ status: "FAILED" }, { status: "QUEUED", attempts: 0 }] },
     data: { attempts: { increment: 1 }, status: "QUEUED" },
   });
   if (claimed.count === 0) return;

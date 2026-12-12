@@ -40,8 +40,10 @@ export async function salesSummary() {
 /** One row per Cairo day for the last 30 days, including days with no sales (as 0). */
 export async function dailySales() {
   const from = cairoStartOfDay(CHART_DAYS - 1);
+  // createdAt is stored in UTC without saying so: first tell the database "this is UTC", THEN convert to
+  // Cairo. With only the second step, orders between midnight and 4 AM landed on the day before.
   const rows = await db.$queryRaw<{ day: string; revenue: number; orders: number }[]>`
-    SELECT to_char((o."createdAt" AT TIME ZONE 'Africa/Cairo')::date, 'YYYY-MM-DD') AS day,
+    SELECT to_char((o."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Cairo')::date, 'YYYY-MM-DD') AS day,
            sum(total)::int AS revenue, count(*)::int AS orders
     FROM "Order" o
     WHERE o."createdAt" >= ${from} AND ${SALE}

@@ -56,7 +56,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/[lang]/admin/m
 
   return (
     <>
-      <nav className="flex gap-1">
+      <nav className="flex gap-1" aria-label={tm.title}>
         <Link href={base} aria-current={!problems ? "page" : undefined} className={pill}>{tm.all}</Link>
         <Link href={`${base}?show=problems`} aria-current={problems ? "page" : undefined} className={pill}>{tm.onlyProblems}</Link>
       </nav>

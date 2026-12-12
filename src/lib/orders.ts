@@ -9,6 +9,7 @@
 import "server-only";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { cairoYmd } from "@/lib/cairo-time";
 import { canCollectCash, canMoveTo, RESTOCKING } from "@/lib/order-rules";
 import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
 import type { PaymentMethod, Prisma } from "@/generated/prisma/client";
@@ -36,9 +37,9 @@ export class OrderError extends Error {
   }
 }
 
-/** "HC-2026-000001": the order number customers see. */
+/** "HC-2026-000001": the order number customers see. The year is the one in Cairo, wherever the server is. */
 export function orderNumber(order: { number: number; createdAt: Date }) {
-  return `HC-${order.createdAt.getFullYear()}-${String(order.number).padStart(6, "0")}`;
+  return `HC-${cairoYmd(order.createdAt).slice(0, 4)}-${String(order.number).padStart(6, "0")}`;
 }
 
 export async function createOrder(input: OrderInput) {

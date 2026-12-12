@@ -2,6 +2,7 @@
   "name": "homecare",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +13,12 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:reset-demo": "tsx prisma/reset-demo.ts",
-    "admin:create-owner": "tsx --env-file=.env.local --conditions=react-server prisma/create-owner.ts"
+    "admin:create-owner": "tsx --env-file=.env.local --conditions=react-server prisma/create-owner.ts",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tests",
+    "test:rules": "vitest run",
+    "test:site": "playwright test",
+    "practice": "tsx tests/practice/site.ts",
+    "test": "npm run test:rules && npm run test:site"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -29,24 +35,30 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/pg": "8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "18.0.10",
+    "embedded-postgres": "18.7.0-beta.19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
   },
   "allowScripts": {
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true,
-    "prisma@7.10.1": true
+    "prisma@7.10.1": true,
+    "@embedded-postgres/linux-x64": false,
+    "@embedded-postgres/windows-x64": false
   },
   "overrides": {
     "@prisma/config": {

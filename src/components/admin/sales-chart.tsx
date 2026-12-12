@@ -1,6 +1,6 @@
 // Daily sales as thin columns. Plain HTML/CSS drawn on the server: no chart library, no JavaScript.
-// One series, so no legend: the title says what's plotted. Hover (or keyboard focus) on a day shows
-// its numbers; "Show as a table" gives the same data as text for screen readers.
+// One series, so no legend: the title says what's plotted. Hover on a day shows its numbers;
+// "Show as a table" gives the same data as text, for the keyboard and for screen readers.
 import { fill } from "@/i18n";
 import type { Dictionary } from "@/i18n";
 import { formatPrice, type Locale } from "@/lib/format";
@@ -37,12 +37,12 @@ export function SalesChart({ days, locale, t }: { days: Day[]; locale: Locale; t
           </div>
           <ol className="relative flex h-44 items-end gap-0.5" aria-hidden>
             {days.map((d, i) => (
-              <li key={d.day} tabIndex={0} className="group relative flex h-full flex-1 items-end justify-center outline-none">
+              <li key={d.day} className="group relative flex h-full flex-1 items-end justify-center">
                 <span
-                  className="w-full max-w-6 rounded-t-[4px] bg-primary-700 group-hover:bg-primary-800 group-focus:bg-primary-800"
+                  className="w-full max-w-6 rounded-t-[4px] bg-primary-700 group-hover:bg-primary-800"
                   style={{ height: d.revenue ? `max(2px, ${(d.revenue / max) * 100}%)` : 0 }}
                 />
-                <span className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap ${i < days.length / 3 ? "left-0" : i > (days.length * 2) / 3 ? "right-0" : "left-1/2 -translate-x-1/2"} rounded-control bg-ink px-2 py-1 text-xs text-white shadow-card group-hover:block group-focus:block`}>
+                <span className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap ${i < days.length / 3 ? "left-0" : i > (days.length * 2) / 3 ? "right-0" : "left-1/2 -translate-x-1/2"} rounded-control bg-ink px-2 py-1 text-xs text-white shadow-card group-hover:block`}>
                   <b>{label(d.day, { weekday: "short", day: "numeric", month: "short" })}</b> · {egp(d.revenue)} · {fill(t.orders, { count: d.orders })}
                 </span>
               </li>

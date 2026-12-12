@@ -1,0 +1,47 @@
+# GitHub runs this by itself on every change: a fresh computer in the cloud installs the store,
+# opens a practice copy and clicks through everything. It has NO real keys: nothing here can touch the live store.
+name: Tests
+
+on: push # every upload, on every branch
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless. On main every run finishes: Vercel waits for it.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  tests:
+    name: All tests # Vercel looks for this exact name before updating the live site: don't rename it
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Only so that "npm ci" can prepare Prisma; the practice database starts later
+      DATABASE_URL: postgresql://practice:practice@127.0.0.1:54330/practice_site
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check the code (types and style)
+        run: npm run typecheck && npm run lint
+      - name: Test the rules
+        run: npm run test:rules
+      - name: Install the test browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Click through the whole store
+        run: npm run test:site
+      - name: Keep the report if something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: what-went-wrong
+          path: test-results/
+          retention-days: 7

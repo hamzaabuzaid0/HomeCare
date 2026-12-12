@@ -30,7 +30,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The practice store (tests/) is built in its own folder, so it never mixes with the normal one
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false, // don't advertise what we're built with
@@ -39,6 +40,11 @@ const nextConfig: NextConfig = {
   },
   // Product photos uploaded in the admin live in Vercel Blob; only that address may be shown/optimised
   images: {
+    // AVIF: the same photo, noticeably fewer KB. Browsers that don't know it still get WebP.
+    formats: ["image/avif", "image/webp"],
+    // Keep a resized photo for 31 days (normally 4 hours): fewer visitors have to wait for a fresh one.
+    // A changed photo must therefore get a new file name (photos uploaded in the admin always do).
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/products/**" }],
   },
   experimental: {

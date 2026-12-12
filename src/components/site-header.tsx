@@ -32,7 +32,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3">
         <div className="flex items-center justify-between gap-3">
-          <Link href={`/${locale}`} aria-label={t.nav.home}>
+          <Link href={`/${locale}`}>
             <Logo locale={locale} />
           </Link>
 
@@ -56,8 +56,8 @@ export async function SiteHeader() {
             <Link
               href={`/${locale}/cart`}
               className="relative inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-primary-50"
-              aria-label={t.nav.cart}
             >
+              <span className="sr-only">{t.nav.cart}</span>
               <CartIcon />
               <CartCount />
             </Link>

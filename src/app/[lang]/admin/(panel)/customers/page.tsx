@@ -79,7 +79,7 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <nav className="flex gap-1">
+      <nav className="flex gap-1" aria-label={tc.title}>
         <Link href={link({ q })} aria-current={sort === "recent" ? "page" : undefined} className={pill}>{tc.recent}</Link>
         <Link href={link({ q, sort: "top" })} aria-current={sort === "top" ? "page" : undefined} className={pill}>{tc.top}</Link>
       </nav>
@@ -96,9 +96,10 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
           <table className="w-full min-w-[640px] text-sm">
             <thead className="border-b border-line bg-canvas text-muted">
               <tr>
-                {[tc.name, tc.orders, tc.spent, tc.last, ""].map((h, i) => (
-                  <th key={i} className="px-3 py-2 text-start font-semibold">{h}</th>
+                {[tc.name, tc.orders, tc.spent, tc.last].map((h) => (
+                  <th key={h} className="px-3 py-2 text-start font-semibold">{h}</th>
                 ))}
+                <td /> {/* above the "Orders" links: nothing to announce */}
               </tr>
             </thead>
             <tbody>

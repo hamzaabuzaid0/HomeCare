@@ -92,6 +92,7 @@ async function SortedProducts({
           </Link>
         ))}
       </nav>
+      <h2 className="sr-only">{t.home.productsTitle}</h2>
       <ProductGrid>
         {sorted.map((p) => (
           <ProductCard

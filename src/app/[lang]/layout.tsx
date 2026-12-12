@@ -12,7 +12,7 @@ import "../globals.css";
 const tajawal = Tajawal({
   variable: "--font-tajawal",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700", "800"],
+  weight: ["400", "500", "700"], // each weight is 2 more files to download: add one only when it's really used
   display: "swap",
 });
 

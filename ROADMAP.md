@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 9 ✅ done (order and login limits, bot check, security headers, payment amount check, hidden keys, package alerts) · live demo at https://home-care-steel.vercel.app → Phase 10 next · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 9 ✅ done (order and login limits, bot check, security headers, payment amount check, hidden keys, package alerts) · live demo at https://home-care-steel.vercel.app → Phase 10 🔨 in progress (tests built, not live yet) · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -204,6 +204,8 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - GitHub Actions: tests run automatically on every change
 - Lighthouse scores for performance, accessibility, SEO
 - **Usability testing with friends and family** on the staging site (ideally an older relative too)
+- 🔨 Built: 260 rule tests, 93 browser tests, the GitHub recipe, lighter photos (see `docs/learning/phase-10-quality.md`)
+- ⏳ Left: first run on GitHub, make Vercel wait for the tests, try the store with friends and family
 - **You'll learn:** why tests save you, CI/CD, performance tuning
 
 ### Phase 11 — Deployment & staging · *~6–10 h*

@@ -16,7 +16,8 @@ export function LanguageSwitch({ locale, label, ariaLabel }: { locale: Locale; l
       href={target}
       hrefLang={other}
       lang={other}
-      aria-label={ariaLabel}
+      // The visible word stays part of the spoken name, so "click العربية" works for voice control too
+      aria-label={`${label} (${ariaLabel})`}
       // Remember the choice for a year, so "/" sends the visitor to this language next time
       onClick={() => {
         document.cookie = `locale=${other}; path=/; max-age=31536000; samesite=lax`;

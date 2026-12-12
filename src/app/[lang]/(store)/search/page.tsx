@@ -81,7 +81,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[lang]/sear
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-muted">{fill(t.search.resultsFor, { count: results.length, query: raw })}</p>
+      <h2 className="text-muted">{fill(t.search.resultsFor, { count: results.length, query: raw })}</h2>
       <ProductGrid>
         {results.map((p) => (
           <ProductCard

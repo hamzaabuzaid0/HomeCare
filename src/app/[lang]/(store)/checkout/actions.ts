@@ -22,7 +22,9 @@ const schema = z.object({
   items: z
     .array(z.object({ slug: z.string().min(1).max(100), quantity: z.number().int().min(1).max(MAX_PER_ITEM) }))
     .min(1)
-    .max(20),
+    .max(20)
+    // One line per product. Otherwise "5 + 5 + 5 of the same thing" would get around the limit per product.
+    .refine((items) => new Set(items.map((i) => i.slug)).size === items.length),
   name: z.string().trim().min(3, "name").max(80, "name"),
   phone: z.string().transform(normalizePhone).pipe(z.string().regex(EGYPT_MOBILE, "phone")),
   email: z.union([z.literal(""), z.email("email").max(120)]).optional(),

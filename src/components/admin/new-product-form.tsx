@@ -158,7 +158,7 @@ export function NewProductForm(props: { locale: Locale; categories: { id: string
           ))}
         </ul>
         {photos.length < MAX_PHOTOS && (
-          <input name="picker" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={preparing}
+          <input name="picker" type="file" aria-label={t.photos} accept="image/jpeg,image/png,image/webp" multiple disabled={preparing}
             onChange={(e) => { void addPhotos(e.target.files); e.target.value = ""; }}
             className="text-sm file:me-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-4 file:font-semibold" />
         )}
