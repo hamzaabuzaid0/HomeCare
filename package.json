@@ -18,6 +18,7 @@
     "test:rules": "vitest run",
     "test:site": "playwright test",
     "backup:create-key": "tsx backup/create-key.ts",
+    "backup:create-login": "tsx backup/create-reader.ts",
     "backup:make": "tsx backup/make.ts",
     "backup:restore": "tsx backup/restore.ts",
     "test:backup": "tsx tests/practice/backup-rehearsal.ts",

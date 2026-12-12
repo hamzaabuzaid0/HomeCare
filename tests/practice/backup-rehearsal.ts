@@ -2,6 +2,7 @@
 // It needs PostgreSQL's pg_dump program, so GitHub runs it on every upload.
 import assert from "node:assert/strict";
 import { generateIdentity, identityToRecipient } from "age-encryption";
+import { checkReader, createReader } from "../../backup/create-reader";
 import { assertSame, dump, fingerprint, lock, open, restore, unlock } from "../../backup/lib";
 import { startDatabase } from "./database";
 import { databaseUrl } from "./settings";
@@ -22,7 +23,10 @@ try {
   const before = await fingerprint(a);
   await a.end();
 
-  const { sql, fingerprint: taken } = await dump(from);
+  // The backup uses its own login, which can only read
+  const reader = await createReader(from);
+  await checkReader(reader);
+  const { sql, fingerprint: taken } = await dump(reader);
   assertSame(before, taken);
   assert.equal(taken.Order.rows, 450);
 
