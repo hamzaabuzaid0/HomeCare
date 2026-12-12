@@ -17,6 +17,10 @@
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tests",
     "test:rules": "vitest run",
     "test:site": "playwright test",
+    "backup:create-key": "tsx backup/create-key.ts",
+    "backup:make": "tsx backup/make.ts",
+    "backup:restore": "tsx backup/restore.ts",
+    "test:backup": "tsx tests/practice/backup-rehearsal.ts",
     "practice": "tsx tests/practice/site.ts",
     "test": "npm run test:rules && npm run test:site"
   },
@@ -43,6 +47,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "age-encryption": "0.3.1",
     "dotenv": "18.0.10",
     "embedded-postgres": "18.7.0-beta.19",
     "eslint": "^10",

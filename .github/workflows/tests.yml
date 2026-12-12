@@ -34,6 +34,11 @@ jobs:
         run: npm run typecheck && npm run lint
       - name: Test the rules
         run: npm run test:rules
+      - name: Backup fire drill (on a practice store)
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+          PG_DUMP=/usr/lib/postgresql/18/bin/pg_dump npm run test:backup
       - name: Install the test browser
         run: npx playwright install --with-deps --only-shell chromium
       - name: Click through the whole store

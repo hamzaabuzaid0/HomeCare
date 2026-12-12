@@ -15,6 +15,11 @@
 /test-results/
 /.next-practice/
 
+# backups: never in Git
+/backup-out/
+*.age
+*backup-key*.txt
+
 # next.js
 /.next/
 /out/

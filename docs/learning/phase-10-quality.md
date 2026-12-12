@@ -75,6 +75,8 @@ Scores on the practice store (Lighthouse, simulated phone, middle of 3 runs):
 
 The English home page "lost" 3 points although it became lighter. That is noise: the score depends on how busy the computer is. **Never trust a single measurement**, and look at the KB too, because they don't wobble.
 
+On the live site (12 December 2026, same method): home 90 in Arabic and 89 in English, product 93, category 94. Accessibility and best practices: 100 on all four. We aimed for 90+, so the English home page just misses it.
+
 The SEO score is low **on purpose**: we tell Google to stay away until launch (`SITE_INDEXABLE`).
 
 ---

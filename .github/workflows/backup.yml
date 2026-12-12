@@ -1,0 +1,60 @@
+# Every night: copy the live database, prove the copy works, lock it, and keep it for 90 days.
+# How to use a backup: docs/runbook.md
+name: Backup
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 3:17 at night in Cairo (4:17 in summer). GitHub may start it a bit later.
+  workflow_dispatch: # the "Run workflow" button, to make one right now
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    name: Nightly backup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+        env:
+          DATABASE_URL: postgresql://practice:practice@127.0.0.1:54331/practice_restore # only to prepare Prisma
+      - name: Install PostgreSQL's backup program (same version as the database)
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+      - name: Copy, test and lock
+        run: npm run backup:make
+        env:
+          # A login that can only READ. This is the only step that gets it (and the photos step below).
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PG_DUMP: /usr/lib/postgresql/18/bin/pg_dump
+      - uses: actions/upload-artifact@v7
+        with:
+          name: database
+          path: backup-out/*.age
+          if-no-files-found: error
+          retention-days: 90
+      - name: Is it Sunday? Then save the photos too
+        id: day
+        run: echo "photos=$([ "$(date +%u)" = 7 ] || [ "${{ github.event_name }}" = workflow_dispatch ] && echo yes)" >> "$GITHUB_OUTPUT"
+      - name: Save the uploaded photos
+        if: steps.day.outputs.photos == 'yes'
+        run: npx tsx backup/photos.ts
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      - uses: actions/upload-artifact@v7
+        if: steps.day.outputs.photos == 'yes'
+        with:
+          name: photos
+          path: backup-out/photos/
+          retention-days: 30

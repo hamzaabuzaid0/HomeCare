@@ -8,7 +8,8 @@ import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { assertPractice, DATABASES, databaseUrl, practiceEnv, type PracticeName } from "./settings";
 
-export async function startDatabase(which: PracticeName) {
+/** `empty`: no tables at all, for restoring a backup into. */
+export async function startDatabase(which: PracticeName, { empty = false } = {}) {
   const { port, name } = DATABASES[which];
   const folder = join(tmpdir(), `homecare-${name}`);
   const switchOff = await offSwitch(folder);
@@ -34,7 +35,7 @@ export async function startDatabase(which: PracticeName) {
     await pg.initialise();
     await pg.start();
     await pg.createDatabase(name);
-    prepare(which);
+    if (!empty) prepare(which);
   } catch (e) {
     console.error(log.join("\n").slice(-3000));
     switchOff();

@@ -15,6 +15,7 @@ export const OUTSIDE_URL = `http://127.0.0.1:${OUTSIDE_PORT}`;
 export const DATABASES = {
   rules: { port: 54329, name: "practice_rules" },
   site: { port: 54330, name: "practice_site" },
+  restore: { port: 54331, name: "practice_restore" }, // backups are opened here to prove they work
 } as const;
 export type PracticeName = keyof typeof DATABASES;
 
