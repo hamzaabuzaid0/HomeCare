@@ -8,6 +8,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { audit, requireAdminAction } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { report } from "@/lib/report";
 
 export type StaffResult = { ok: true } | { ok: false; error: "exists" | "invalid" | "generic" };
 
@@ -25,7 +26,7 @@ export async function createStaff(input: z.input<typeof createSchema>): Promise<
     await auth.api.createUser({ body: { ...parsed.data, role: "staff" } });
   } catch (e) {
     if (e instanceof APIError && /exist/i.test(`${e.body?.code ?? ""} ${e.message}`)) return { ok: false, error: "exists" };
-    console.error("createStaff failed", e);
+    report("createStaff failed", e);
     return { ok: false, error: "generic" };
   }
   await audit(user, "staff.create", parsed.data.email, { name: parsed.data.name, role: "staff" });

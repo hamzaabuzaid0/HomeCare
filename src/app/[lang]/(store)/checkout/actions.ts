@@ -15,6 +15,7 @@ import { cleanUpLimits, giveBackLimit, takeLimit, visitorIp } from "@/lib/limits
 import { looksLikeBot } from "@/lib/bot-check";
 import { MAX_PER_ITEM } from "@/lib/cart-rules";
 import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
+import { report } from "@/lib/report";
 
 /** Accept phone numbers the way people actually type them: Arabic digits, spaces, +20… */
 const schema = z.object({
@@ -112,7 +113,7 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
       if (e.code === "governorate") return { ok: false, fields: ["governorate"] };
       return { ok: false, error: e.code, details: e.details };
     }
-    console.error("createOrder failed", e);
+    report("createOrder failed", e);
     return { ok: false, error: "generic" };
   }
 
@@ -153,7 +154,7 @@ export async function placeOrder(raw: CheckoutInput): Promise<CheckoutResult> {
     await db.order.update({ where: { id: order.id }, data: { paymobOrderId } });
     return { ok: true, redirectTo: checkoutUrl };
   } catch (e) {
-    console.error("Paymob start failed", e);
+    report("Paymob start failed", e);
     // Couldn't start the payment: give the stock back so it isn't stuck
     await cancelOrderAndRestock(order.id, "Could not start online payment", "FAILED");
     updateTag("products");

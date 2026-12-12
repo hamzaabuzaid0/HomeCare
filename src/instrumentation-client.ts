@@ -7,6 +7,11 @@
 // request WITHOUT the answer. That doesn't open a door for bots: the server still decides, and an
 // order without an answer is refused with a clear message instead of a frozen page.
 import { initBotId } from "botid/client/core";
+import { reportProblem } from "@/lib/report-client";
+
+// Anything that breaks on a customer's screen and that nothing else caught
+window.addEventListener("error", (e) => reportProblem(e.error));
+window.addEventListener("unhandledrejection", (e) => reportProblem(e.reason));
 
 const plainFetch = window.fetch.bind(window);
 

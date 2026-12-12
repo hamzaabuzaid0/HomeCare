@@ -3,6 +3,7 @@
 // The browser half is in src/instrumentation-client.ts; both must use the same level.
 import "server-only";
 import { checkBotId } from "botid/server";
+import { report } from "@/lib/report";
 
 export async function looksLikeBot(): Promise<boolean> {
   try {
@@ -11,7 +12,7 @@ export async function looksLikeBot(): Promise<boolean> {
     return isBot;
   } catch (e) {
     // If the checking service itself is down, let people buy: the usage limits still protect us.
-    console.error("BotID check failed, continuing with limits only", e);
+    report("BotID check failed, continuing with limits only", e);
     return false;
   }
 }

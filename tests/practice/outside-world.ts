@@ -49,6 +49,12 @@ async function answer(req: IncomingMessage, res: ServerResponse) {
     return json(res, 200, {});
   }
 
+  // Error reports (Sentry): several lines of JSON
+  if (url.pathname === "/api/1/envelope/") {
+    calls.push({ host: "sentry", path: url.pathname, body: bytes.toString() });
+    return json(res, 200, {});
+  }
+
   // Everything else arrives as /to/<host>/<path> (see no-internet.cjs)
   const [, host, path] = /^\/to\/([^/]+)(.*)$/.exec(url.pathname) ?? [];
   if (!host) return json(res, 404, {});

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { audit, requireAdminAction } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
+import { report } from "@/lib/report";
 
 export type NewProductError = "fields" | "slug" | "slugTaken" | "photos" | "upload" | "generic";
 export type NewProductResult = { ok: true; slug: string } | { ok: false; error: NewProductError };
@@ -79,7 +80,7 @@ export async function createProduct(form: FormData): Promise<NewProductResult> {
     );
     urls = uploaded.map((u) => u.url);
   } catch (e) {
-    console.error("Photo upload failed", e);
+    report("Photo upload failed", e);
     return { ok: false, error: "upload" };
   }
 
@@ -104,7 +105,7 @@ export async function createProduct(form: FormData): Promise<NewProductResult> {
   } catch (e) {
     await del(urls).catch(() => {}); // don't leave orphan photos behind
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { ok: false, error: "slugTaken" };
-    console.error("createProduct failed", e);
+    report("createProduct failed", e);
     return { ok: false, error: "generic" };
   }
 

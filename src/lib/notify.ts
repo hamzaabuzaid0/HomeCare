@@ -10,6 +10,7 @@ import { siteUrl } from "@/lib/site";
 import { orderNumber } from "@/lib/orders";
 import { customerEmail, newOrderAlert, type CustomerEvent, type OrderForMessage } from "@/lib/message-templates";
 import type { MessageChannel } from "@/generated/prisma/enums";
+import { report } from "@/lib/report";
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const EMAIL_FROM = process.env.EMAIL_FROM || "HomeCare <onboarding@resend.dev>";
@@ -53,7 +54,7 @@ export async function notifyOrder(orderId: string, event: CustomerEvent, opts: {
   try {
     await queueAndSend(orderId, event, opts);
   } catch (e) {
-    console.error(`notifyOrder(${orderId}, ${event}) failed`, e);
+    report(`notifyOrder(${orderId}, ${event}) failed`, e);
   }
 }
 
@@ -119,7 +120,7 @@ export async function deliver(messageId: string) {
     await db.message.update({ where: { id: m.id }, data: { status: "SENT", sentAt: new Date(), error: null } });
   } catch (e) {
     const error = e instanceof Error ? e.message.slice(0, 500) : "Unknown error";
-    console.error(`Message ${m.id} (${m.channel}) failed:`, error);
+    report(`Message ${m.id} (${m.channel}) failed`, e);
     await db.message.update({ where: { id: m.id }, data: { status: "FAILED", error } });
   }
 }

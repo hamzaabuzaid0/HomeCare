@@ -58,6 +58,7 @@ export function practiceEnv(which: PracticeName): Record<string, string> {
     VERCEL_BLOB_API_URL: `${OUTSIDE_URL}/blob-api`,
     VERCEL_BLOB_RETRIES: "0",
     VERCEL_OIDC_TOKEN: "",
+    NEXT_PUBLIC_SENTRY_DSN: `http://practice@127.0.0.1:${OUTSIDE_PORT}/1`,
     NEXT_TELEMETRY_DISABLED: "1",
   };
 }

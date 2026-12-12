@@ -13,6 +13,7 @@ import { cairoYmd } from "@/lib/cairo-time";
 import { canCollectCash, canMoveTo, RESTOCKING } from "@/lib/order-rules";
 import { discountAmount, discountProblem, normalizeCode, type DiscountProblem } from "@/lib/discount-rules";
 import type { PaymentMethod, Prisma } from "@/generated/prisma/client";
+import { report } from "@/lib/report";
 
 export type OrderInput = {
   locale: "ar" | "en";
@@ -179,7 +180,7 @@ export async function applyPaymentResult(r: { paymobOrderId: number; success: bo
   // Second safety check, after the signature: was it the RIGHT amount? A real payment for 1 EGP must
   // never mark a 1,000 EGP order as paid. We don't guess what happened: a person has to look.
   if (r.success && !r.pending && (r.amount !== order.total || r.currency !== "EGP")) {
-    console.error(`Payment for order ${order.id} doesn't match: got ${r.amount} ${r.currency}, expected ${order.total} EGP`);
+    report(`Payment for order ${order.id} doesn't match: got ${r.amount} ${r.currency}, expected ${order.total} EGP`, null);
     await notePaymentOnce(order, r.transactionId, `WRONG AMOUNT PAID: got ${r.amount / 100} ${r.currency}, expected ${order.total / 100} EGP. Check Paymob transaction ${r.transactionId}`);
     return order;
   }
@@ -187,7 +188,7 @@ export async function applyPaymentResult(r: { paymobOrderId: number; success: bo
   // Rare but important: money arrived for an order we already cancelled (e.g. it expired a moment before).
   // Never ignore money silently: record it loudly so the admin can refund it.
   if (r.success && !r.pending && order.paymentStatus === "FAILED") {
-    console.error(`Payment received for cancelled order ${order.id}: needs a refund`);
+    report(`Payment received for cancelled order ${order.id}: needs a refund`, null);
     await notePaymentOnce(order, r.transactionId, `PAID AFTER CANCELLATION: refund needed (Paymob transaction ${r.transactionId})`);
     return order;
   }

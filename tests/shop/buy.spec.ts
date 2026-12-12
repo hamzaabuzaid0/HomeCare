@@ -192,6 +192,10 @@ for (const locale of LOCALES) {
       await page.getByText(t.checkout.card).click();
       await page.getByRole("button", { name: t.checkout.payNow }).click();
       await expect(page.getByText(t.checkout.errors.payment)).toBeVisible();
+      // The customer gets a friendly message, and we get an alert without their details
+      const alerts = async () => (await outside.calls("sentry")).map((c) => String(c.body)).join();
+      await expect.poll(alerts).toContain("Paymob start failed");
+      expect(await alerts()).not.toMatch(/Sara|sara@|1112345678|Maadi/);
       await page.getByText(t.checkout.cod, { exact: true }).click();
       await page.getByRole("button", { name: t.checkout.placeOrder }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.order.title);
