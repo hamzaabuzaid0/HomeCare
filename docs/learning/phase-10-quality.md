@@ -85,6 +85,10 @@ The SEO score is low **on purpose**: we tell Google to stay away until launch (`
 
 **Holding back a bad update:** Vercel can wait for that result before it updates the live store. If a test fails, customers keep the last good version.
 
+- Where: Vercel → home-care → Settings → Build and Deployment → **Deployment Checks** → "All tests". It is included in the free plan.
+- Vercel finds the check **by its name**. If someone renames the job "All tests" in the recipe, the setting must be changed too.
+- In an emergency you can skip the wait: open the deployment in Vercel and choose **Force Promote**. Use it only when waiting is worse than the risk.
+
 ---
 
 ## 6. Commands
