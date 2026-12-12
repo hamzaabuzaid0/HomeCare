@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "tsx prisma/prepare-trial.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
