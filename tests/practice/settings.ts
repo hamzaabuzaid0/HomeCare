@@ -59,6 +59,7 @@ export function practiceEnv(which: PracticeName): Record<string, string> {
     VERCEL_BLOB_RETRIES: "0",
     VERCEL_OIDC_TOKEN: "",
     NEXT_PUBLIC_SENTRY_DSN: `http://practice@127.0.0.1:${OUTSIDE_PORT}/1`,
+    NEXT_PUBLIC_VERCEL_ENV: "practice", // turns the visitor count on (see "visits" in test.ts)
     NEXT_TELEMETRY_DISABLED: "1",
   };
 }

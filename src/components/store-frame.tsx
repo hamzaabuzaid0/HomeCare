@@ -5,7 +5,6 @@ import { dictionaries } from "@/i18n";
 import { getLocale } from "@/i18n/server";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { VisitorCount } from "@/components/visitor-count";
 import { FloatingWhatsApp } from "@/components/whatsapp-button";
 
 export async function StoreFrame({ children }: { children: ReactNode }) {
@@ -17,7 +16,6 @@ export async function StoreFrame({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
       <SiteFooter />
       <FloatingWhatsApp message={t.whatsapp.general} label={t.whatsapp.button} />
-      <VisitorCount />
     </>
   );
 }

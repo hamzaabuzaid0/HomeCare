@@ -76,13 +76,38 @@ export async function makeOrder(change: Partial<Prisma.OrderUncheckedCreateInput
   });
 }
 
+/** A stand-in for Vercel's counting script, which exists only on Vercel. It builds its messages the same way:
+ *  o = the address after our filter, dp = the page's pattern. */
+const COUNTER = `(() => {
+  let filter = (e) => e;
+  const handle = (what, x) => {
+    if (what === "beforeSend") filter = x;
+    if (what !== "pageview") return;
+    const event = filter({ type: "pageview", url: new URL(x.path + location.search, location.href).href });
+    if (event) fetch("/_vercel/insights/view", { method: "POST", body: JSON.stringify({ o: event.url, dp: x.route }) });
+  };
+  const waiting = window.vaq || [];
+  window.va = handle;
+  waiting.forEach((p) => handle(...p));
+})()`;
+
 let visitor = 0;
 /** A different internet address for each visitor, so one test never uses up another test's limits. */
 export const newAddress = () => `198.51.${100 + Math.floor(++visitor / 250)}.${(visitor % 250) + 1}`;
 
-export const test = base.extend<{ shop: void; alarm: string[] }>({
+export const test = base.extend<{ shop: void; alarm: string[]; visits: { o: string; dp: string }[] }>({
   extraHTTPHeaders: async ({}, provide) => provide({ "x-forwarded-for": newAddress() }),
   shop: [async ({}, provide) => { await resetShop(); await provide(); }, { auto: true }],
+  // What was sent to the visitor count
+  visits: [
+    async ({ context }, provide) => {
+      const visits: { o: string; dp: string }[] = [];
+      await context.route("**/_vercel/insights/script.js", (r) => r.fulfill({ contentType: "text/javascript", body: COUNTER }));
+      await context.route("**/_vercel/insights/view", (r) => { visits.push(r.request().postDataJSON()); return r.fulfill({ body: "OK" }); });
+      await provide(visits);
+    },
+    { auto: true },
+  ],
   // Problems a page reports quietly in the browser's console. Tests that cause one on purpose empty the list.
   alarm: [
     async ({ page }, provide) => {
