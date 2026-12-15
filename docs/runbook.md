@@ -75,6 +75,7 @@ Make a new one first, put it in Vercel (as **Secret**) and in `.env.local`, rede
 |---|---|
 | Database | Neon → Roles → reset password |
 | Backup login | `npm run backup:create-login` (the old password stops working at once) |
+| Trial database | Neon → project **homecare-trial** → Roles → reset password. In Vercel, replace only the two **Preview** entries (`DATABASE_URL`, `DATABASE_URL_POOLED`) |
 | Paymob, Resend | Their dashboards → API keys |
 | Telegram | @BotFather → `/revoke` |
 | `BETTER_AUTH_SECRET` | Any long random text. Everyone is signed out, and 2FA has to be set up again |
