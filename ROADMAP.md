@@ -3,7 +3,7 @@
 > A learn-by-building plan for a real e-commerce website, from an empty folder to a live domain.
 > Claude writes the code and explains it; you make the decisions, handle the accounts, and learn along the way.
 
-**Started:** 2026-12-09 · **Status:** Phase 10 ✅ live (automatic tests on every upload; trying it with friends and family is left) · live demo at https://home-care-steel.vercel.app → Phase 11 🔨 built on the branch `phase-11-safety`, not live yet (backups, alarms, visitor counts, trial database, load test) · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
+**Started:** 2026-12-09 · **Status:** Phase 10 ✅ live (automatic tests on every upload; trying it with friends and family is left) · live demo at https://home-care-steel.vercel.app → Phase 11 ✅ live (nightly backups, Sentry alarms, visitor counts, trial database, load test fixes) → next: Phase 12, domain and go-live · **Goal:** learn to build any professional website from scratch, without needing Shopify, by building one complete, secure store (real products, Egypt, Arabic + English) all the way to a real domain.
 
 > This is a **learning project**: no real business is launching. Everything is built to real-world standards, so the same skills and code work for future client sites.
 
@@ -214,7 +214,7 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - Production database, backups, error monitoring (Sentry), analytics
 - Write a "runbook": what to do if the site goes down, how to restore a backup
 - 🔨 Built on the branch `phase-11-safety`: nightly locked backups (rehearsed), Sentry error and uptime alarms, visitor counts without cookies, a separate trial database, a load test with two fixes, emergency guide `docs/runbook.md` (see `docs/learning/phase-11-safety.md`)
-- ⏳ Left: put the branch live (this switches on the nightly backup), then make one backup by hand and open it with your key
+- ✅ Live since 2026-12-15. First backup made by hand, downloaded, opened with the key on the laptop: identical to the live store
 - **You'll learn:** hosting, environment variables in production, monitoring
 
 ### Phase 12 — Domain & go-live · *~4–6 h*
@@ -304,3 +304,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-12 | 11 🟡 | Nightly backup on GitHub: copied with a read-only login, proved by opening it in a fresh database, locked with the owner's key, kept 90 days; photos weekly. Full rehearsal passed. Sentry for errors (reports built only from what we keep, no customer data, no internet addresses) and an uptime check every 5 minutes. Not live yet. |
 | 2026-12-13 | 11 🟡 | Vercel Web Analytics (no cookies; admin pages not counted, order links and searches removed). Trial versions got their own Neon database (`homecare_trial`); the build stops if a trial version points anywhere else. Proven with a test order: the real database stayed the same. |
 | 2026-12-15 | 11 🟡 | Load test on the practice store: orders and stock always correct (200 people for the last 20 items → exactly 20 sold), but category pages took 5.5 s with 200 shoppers and 2 of 15 orders failed with 500. Fixes: category pages are now built once and sorted in the browser (0.3 s), orders wait up to 10 s for the database (0 of 96 failed). Search is now the slowest page under heavy load. Phase 11 notes written. |
+| 2026-12-15 | 11 ✅ | Merged to main and live: Sentry on for the live store, visitor counts running, category pages served ready-made. Nightly backup switched on; first run by hand (1 min 16 s), downloaded and opened with the owner's key on the laptop: every table matched the live database. **Phase 11 complete.** |

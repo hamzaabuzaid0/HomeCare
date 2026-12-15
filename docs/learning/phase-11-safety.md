@@ -31,7 +31,7 @@ Every night at about 3 AM Cairo time, GitHub (`.github/workflows/backup.yml`):
 
 How to open and use a backup: `docs/runbook.md`, section D. We rehearsed it from start to finish (`npm run test:backup`).
 
-> **Status:** built and rehearsed, but **not switched on yet**. It starts when this branch goes live.
+> **Status:** on since 15 December 2026. The first copy was made by hand, downloaded and opened with the key on the laptop: every table matched the live store (7 orders, 9 products, 27 governorates).
 
 ---
 
