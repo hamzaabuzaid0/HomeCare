@@ -2,6 +2,7 @@
 import type { MetadataRoute } from "next";
 import { getActiveProducts, getCategories } from "@/lib/catalog";
 import { siteUrl } from "@/lib/site";
+import { INFO_PAGES } from "@/content/info-pages";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([getActiveProducts(), getCategories()]);
@@ -16,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     entry("", { priority: 1 }),
     entry("/delivery", { priority: 0.3 }),
+    ...INFO_PAGES.map((p) => entry(`/${p}`, { priority: 0.2 })),
     ...categories.map((c) => entry(`/c/${c.slug}`, { priority: 0.7 })),
     ...products.map((p) => entry(`/p/${p.slug}`, { lastModified: p.updatedAt, priority: 0.8 })),
   ];

@@ -115,6 +115,25 @@ for (const locale of LOCALES) {
       await expect(page.locator("tbody tr").last()).toContainText(price(90));
     });
 
+    test("information pages: every footer link opens its page, with the demo note", async ({ page }) => {
+      const pages = { returns: t.footer.returns, faq: t.footer.faq, contact: t.footer.contact, about: t.footer.about, privacy: t.footer.privacy, terms: t.footer.terms, medical: t.footer.medical };
+      for (const [slug, name] of Object.entries(pages)) {
+        await test.step(slug, async () => {
+          await page.goto(`/${locale}`);
+          await page.getByRole("contentinfo").getByRole("link", { name, exact: true }).click();
+          await expect(page).toHaveURL(new RegExp(`/${locale}/${slug}$`));
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(page.getByRole("note")).toHaveText(t.info.demoNote);
+          expect(await page.getByRole("heading", { level: 2 }).count()).toBeGreaterThanOrEqual(2);
+        });
+      }
+      // The pages that say "ask us" end with a WhatsApp button; the others don't need one
+      await page.goto(`/${locale}/contact`);
+      await expect(page.getByRole("main").getByRole("link", { name: t.info.whatsappButton })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+      await page.goto(`/${locale}/medical`);
+      await expect(page.getByRole("main").getByRole("link", { name: t.info.whatsappButton })).toHaveCount(0);
+    });
+
     test("language switch keeps the page, and is remembered", async ({ page }) => {
       const other = locale === "ar" ? "en" : "ar";
       await page.goto(`/${locale}/p/${MASSAGER.slug}`);
@@ -138,7 +157,7 @@ for (const locale of LOCALES) {
     });
 
     test("every public page passes the accessibility check @phone", async ({ page }) => {
-      for (const path of ["", "/c/mother-baby", `/p/${MASSAGER.slug}`, "/search?q=baby", "/search?q=xyzxyz", "/delivery", "/cart", "/checkout"]) {
+      for (const path of ["", "/c/mother-baby", `/p/${MASSAGER.slug}`, "/search?q=baby", "/search?q=xyzxyz", "/delivery", "/cart", "/checkout", "/about", "/contact", "/faq", "/returns", "/privacy", "/terms", "/medical"]) {
         await test.step(`/${locale}${path}`, async () => {
           await page.goto(`/${locale}${path}`);
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -164,7 +183,7 @@ test("hidden from search engines until launch; the list of pages is complete", a
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const p of products) expect(sitemap).toContain(`/ar/p/${p.slug}`);
-  expect(sitemap.match(/<loc>/g)).toHaveLength(2 + 4 + products.length);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(2 + 7 + 4 + products.length); // home, delivery, 7 information pages, categories, products
 });
 
 test("security headers are on every kind of page", async ({ request }) => {

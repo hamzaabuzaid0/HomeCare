@@ -28,9 +28,11 @@ export async function SiteFooter() {
 
         <nav aria-label={t.footer.help} className="flex flex-col gap-2">
           <h2 className="font-semibold">{t.footer.help}</h2>
-          <Link href={`/${locale}/delivery`} className={linkClass}>
-            {t.footer.delivery}
-          </Link>
+          {(["delivery", "returns", "faq", "contact"] as const).map((p) => (
+            <Link key={p} href={`/${locale}/${p}`} className={linkClass}>
+              {t.footer[p]}
+            </Link>
+          ))}
           <a href={whatsappLink(t.whatsapp.general)} target="_blank" rel="noopener noreferrer" className={linkClass}>
             {t.footer.whatsapp}
           </a>
@@ -41,9 +43,16 @@ export async function SiteFooter() {
           <p className="text-sm text-muted">{t.footer.paymentMethods}</p>
         </div>
       </div>
-      <p className="border-t border-line px-4 py-4 text-center text-xs text-muted">
-        {fill(t.footer.rights, { year: 2026 })}
-      </p>
+      <div className="flex flex-col items-center gap-3 border-t border-line px-4 py-4">
+        <nav aria-label={t.footer.legal} className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+          {(["about", "privacy", "terms", "medical"] as const).map((p) => (
+            <Link key={p} href={`/${locale}/${p}`} className="text-xs text-muted hover:text-primary-700 hover:underline">
+              {t.footer[p]}
+            </Link>
+          ))}
+        </nav>
+        <p className="text-center text-xs text-muted">{fill(t.footer.rights, { year: 2026 })}</p>
+      </div>
     </footer>
   );
 }
