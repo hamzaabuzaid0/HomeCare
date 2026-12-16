@@ -222,6 +222,7 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 - Connect DNS, automatic HTTPS, `www` redirect
 - Business email + SPF/DKIM/DMARC so emails don't land in spam
 - Final launch checklist → 🚀
+- 🔨 Done without a domain (2026-12-15/16): 7 legal and trust pages in Arabic and English (about, contact, FAQ, returns, privacy policy under Law 151/2020, terms, medical disclaimer), and the step-by-step `docs/launch-checklist.md` for the day you buy a domain. ⏳ Left: buying the domain (you decided: not now) and following that checklist
 - **You'll learn:** DNS, SSL certificates, email authentication, launch procedure
 
 > **Live, but not selling:** the site will be on a real domain with payments kept in **test mode** and a clear "demo store, not taking real orders" banner. That completes the whole journey without a registered business. It also makes a strong **portfolio piece** for future clients. Real payments would need a registered company, Paymob account verification and a lawyer's review of the legal pages.
@@ -305,3 +306,4 @@ Each phase lists what gets built, what **you** need to do, and what you'll learn
 | 2026-12-13 | 11 🟡 | Vercel Web Analytics (no cookies; admin pages not counted, order links and searches removed). Trial versions got their own Neon database (`homecare_trial`); the build stops if a trial version points anywhere else. Proven with a test order: the real database stayed the same. |
 | 2026-12-15 | 11 🟡 | Load test on the practice store: orders and stock always correct (200 people for the last 20 items → exactly 20 sold), but category pages took 5.5 s with 200 shoppers and 2 of 15 orders failed with 500. Fixes: category pages are now built once and sorted in the browser (0.3 s), orders wait up to 10 s for the database (0 of 96 failed). Search is now the slowest page under heavy load. Phase 11 notes written. |
 | 2026-12-15 | 11 ✅ | Merged to main and live: Sentry on for the live store, visitor counts running, category pages served ready-made. Nightly backup switched on; first run by hand (1 min 16 s), downloaded and opened with the owner's key on the laptop: every table matched the live database. **Phase 11 complete.** |
+| 2026-12-16 | 12 🟡 | No domain for now (your decision). Built 7 legal and trust pages in Arabic and English, linked from every footer and listed in the sitemap, with rule and browser tests (290 + 104 passing). Wrote `docs/launch-checklist.md`: buy, connect, test, emails (SPF/DKIM/DMARC), alarms, Google, in about an hour. |
